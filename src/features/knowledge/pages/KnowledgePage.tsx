@@ -4,7 +4,6 @@ import { useAuth } from '../../auth/context/AuthContext'
 import { AppShell } from '../../dashboard/components/AppShell'
 import { AskPanel } from '../components/AskPanel'
 import { DocumentList } from '../components/DocumentList'
-import { FeatureStatusPanel } from '../components/FeatureStatusPanel'
 import { UploadPanel } from '../components/UploadPanel'
 import { useKnowledge } from '../hooks/useKnowledge'
 
@@ -24,7 +23,7 @@ export default function KnowledgePage({ email }: { email: string }) {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-6">
-          <UploadPanel uploading={k.uploading} progress={k.progress} invalid={k.invalid} failure={k.uploadFailure} possibleDuplicate={k.possibleDuplicate} onChoose={k.choose} onConfirmDuplicate={k.confirmDuplicate} onDismissDuplicate={k.dismissDuplicate} />
+          <UploadPanel uploading={k.uploading} progress={k.progress} invalid={k.invalid} failure={k.uploadFailure} note={k.uploadNote} onChoose={k.choose} />
           <DocumentList k={k} askId={askId} onAsk={(id) => { setAskId(id); k.resetAsk() }} />
           {k.selected.size > 0 && (
             <p className="rounded-2xl border border-line bg-white p-4 text-sm">{k.selected.size} selected. <Link to="/app/workspace" className="font-semibold text-violet underline">Open the workspace</Link> to offer them as context.</p>
@@ -32,7 +31,6 @@ export default function KnowledgePage({ email }: { email: string }) {
         </div>
         <div className="space-y-6">
           <AskPanel k={k} doc={askDoc} />
-          <FeatureStatusPanel />
         </div>
       </div>
     </AppShell>

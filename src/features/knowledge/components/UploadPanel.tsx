@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, FileUp, Loader2 } from 'lucide-react'
+import { FileUp, Loader2 } from 'lucide-react'
 import type { Failure } from '../../dashboard/api/failures'
 import { ErrorNotice } from '../../dashboard/components/StateViews'
 import { MAX_FILE_BYTES, formatBytes } from '../lib/validateFile'
@@ -9,13 +9,11 @@ interface Props {
   progress: number | null
   invalid: string | null
   failure: Failure | null
-  possibleDuplicate: File | null
+  note: string | null
   onChoose: (file: File) => void
-  onConfirmDuplicate: () => void
-  onDismissDuplicate: () => void
 }
 
-export function UploadPanel({ uploading, progress, invalid, failure, possibleDuplicate, onChoose, onConfirmDuplicate, onDismissDuplicate }: Props) {
+export function UploadPanel({ uploading, progress, invalid, failure, note, onChoose }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const busy = uploading !== null
@@ -55,16 +53,7 @@ export function UploadPanel({ uploading, progress, invalid, failure, possibleDup
       <div className="mt-4 space-y-3" aria-live="polite">
         {invalid && <ErrorNotice failure={{ title: 'This file can’t be uploaded', message: invalid }} />}
         {failure && <ErrorNotice failure={failure} />}
-        {possibleDuplicate && (
-          <div role="alert" className="rounded-2xl border border-amber/60 bg-amber/10 p-4 text-sm text-[#7A5410]">
-            <p className="flex items-center gap-2 font-semibold"><AlertTriangle size={16} aria-hidden="true" /> You already uploaded “{possibleDuplicate.name}” in this session</p>
-            <p className="mt-1">Same name and size. The backend does not detect duplicates, so uploading again creates another copy.</p>
-            <div className="mt-3 flex gap-2">
-              <button type="button" onClick={onConfirmDuplicate} className="rounded-lg bg-amber px-3 py-1.5 font-semibold text-ink">Upload anyway</button>
-              <button type="button" onClick={onDismissDuplicate} className="rounded-lg border border-amber/60 px-3 py-1.5 font-semibold">Cancel</button>
-            </div>
-          </div>
-        )}
+        {note && <p className="rounded-2xl border border-line bg-canvas p-4 text-sm">{note}</p>}
       </div>
     </section>
   )

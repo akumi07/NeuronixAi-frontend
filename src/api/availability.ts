@@ -8,7 +8,6 @@ import { useSyncExternalStore } from 'react'
 export type FeatureKey =
   | 'registerOtp' | 'passwordResetOtp'
   | 'orchestration' | 'executions'
-  | 'documentList' | 'documentDelete' | 'documentProcess' | 'documentQa'
 
 const unavailable = new Set<FeatureKey>()
 const listeners = new Set<() => void>()

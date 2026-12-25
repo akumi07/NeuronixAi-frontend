@@ -28,7 +28,8 @@ describe('execution contract', () => {
 describe('document contract', () => {
   it('treats UPLOADED as not ready and only the ready vocabulary as ready', () => {
     expect(documentPhase('UPLOADED')).toBe('uploaded')
-    expect(documentPhase('indexed')).toBe('ready')
+    expect(documentPhase('READY')).toBe('ready')
+    expect(documentPhase('QUEUED')).toBe('processing')
     expect(documentPhase('PROCESSING')).toBe('processing')
     expect(documentPhase('FAILED')).toBe('failed')
     expect(documentPhase('SOMETHING_ELSE')).toBe('unknown')

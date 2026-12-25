@@ -56,15 +56,12 @@ export const ENDPOINTS = {
   },
   documents: {
     upload: ep('POST', 'bearer', 'implemented', () => `${V1}/documents`, { timeoutMs: 60_000 }),
-    list: ep('GET', 'bearer', 'proposed', () => `${V1}/documents`, { feature: 'documentList' }),
-    remove: ep<string>('DELETE', 'bearer', 'proposed', (id) => `${V1}/documents/${enc(id)}`, { feature: 'documentDelete' }),
-    process: ep<string>('POST', 'bearer', 'proposed', (id) => `${V1}/documents/${enc(id)}/process`, { feature: 'documentProcess', timeoutMs: 120_000 }),
-    ask: ep<string>('POST', 'bearer', 'proposed', (id) => `${V1}/documents/${enc(id)}/ask`, { feature: 'documentQa', timeoutMs: 90_000 }),
+    list: ep('GET', 'bearer', 'implemented', () => `${V1}/documents`),
+    remove: ep<string>('DELETE', 'bearer', 'implemented', (id) => `${V1}/documents/${enc(id)}`),
+    process: ep<string>('POST', 'bearer', 'implemented', (id) => `${V1}/documents/${enc(id)}/process`),
   },
-  /** Backend development test routes. Used only when ENABLE_RAG_TEST_ENDPOINTS is on (dev builds). */
+  /** Backend development test route. Used only when ENABLE_RAG_TEST_ENDPOINTS is on (dev builds). */
   ragTest: {
-    chunk: ep<string>('POST', 'bearer', 'internal-test', (id) => `${V1}/documents/test/${enc(id)}/chunk`, { timeoutMs: 120_000 }),
-    embeddings: ep<string>('POST', 'bearer', 'internal-test', (id) => `${V1}/rag/test/documents/${enc(id)}/embeddings`, { timeoutMs: 120_000 }),
     ask: ep<string>('GET', 'bearer', 'internal-test', (id) => `${V1}/rag/test/documents/${enc(id)}/ask`, { timeoutMs: 90_000 }),
   },
   system: {

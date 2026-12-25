@@ -77,6 +77,8 @@ const CODE_COPY: Record<string, { title: string; message: string }> = {
   DOCUMENT_NOT_FOUND: { title: 'Document not found', message: 'That document no longer exists or isn’t available to you.' },
   DOCUMENT_NOT_READY: { title: 'Document not ready yet', message: 'The backend hasn’t finished processing this document. Try again when it is ready.' },
   DOCUMENT_ALREADY_PROCESSED: { title: 'Already processed', message: 'This document has already been processed.' },
+  DOCUMENT_BEING_PROCESSED: { title: 'Already in progress', message: 'This document is being processed. If nothing changes within 10 minutes, start it again.' },
+  DOCUMENT_LIMIT_REACHED: { title: 'Document limit reached', message: 'Delete a document you no longer need, then try again.' },
   EXECUTION_NOT_FOUND: { title: 'Execution not found', message: 'That execution no longer exists or isn’t available to you.' },
   CONVERSATION_NOT_FOUND: { title: 'Conversation not found', message: 'That conversation no longer exists or isn’t available to you.' },
 }

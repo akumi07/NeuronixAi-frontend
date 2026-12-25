@@ -26,3 +26,6 @@ export function daysAgo(iso: string): number {
   if (Number.isNaN(d.getTime())) return Infinity
   return Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86_400_000)
 }
+
+/** Minutes since a timestamp of the backend, which always uses UTC. */
+export const minutesSince = (iso: string): number => (Date.now() - parse(iso).getTime()) / 60_000

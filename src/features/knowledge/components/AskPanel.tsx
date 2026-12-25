@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import { Loader2, Send } from 'lucide-react'
-import { useFeatureUnavailable } from '../../../api/availability'
 import { ENABLE_RAG_TEST_ENDPOINTS } from '../../../api/config'
 import { ErrorNotice } from '../../dashboard/components/StateViews'
 import { CopyButton, MessageContent } from '../../workspace/components/MessageContent'
@@ -12,20 +11,21 @@ export function AskPanel({ k, doc }: { k: KnowledgeApi; doc: Displayed | null })
   const [question, setQuestion] = useState('')
   const [topK, setTopK] = useState(5)
   const id = useId()
-  const unavailable = useFeatureUnavailable('documentQa') && !ENABLE_RAG_TEST_ENDPOINTS
   const loading = k.ask.phase === 'loading'
   const notReady = doc !== null && doc.phase !== 'ready'
-  const canAsk = !!doc && question.trim().length > 0 && !loading && !unavailable
+  const canAsk = !!doc && question.trim().length > 0 && !loading && !notReady
 
   return (
     <section aria-label="Ask a document" className="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
       <h2 className="font-display text-xl font-bold">Ask a document</h2>
-      {!doc ? (
+      {!ENABLE_RAG_TEST_ENDPOINTS ? (
+        <p className="mt-3 rounded-2xl border border-dashed border-line p-4 text-sm text-muted">Asking questions about your documents is still in development.</p>
+      ) : !doc ? (
         <p className="mt-3 rounded-2xl border border-dashed border-line p-4 text-sm text-muted">Choose “Ask about this” on a document to ask it a question.</p>
       ) : (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); if (canAsk) void k.askDocument(doc.id, question.trim(), topK) }}>
           <p className="text-sm">Asking <strong className="break-words">{doc.fileName}</strong></p>
-          {notReady && <p className="rounded-xl bg-amber/15 p-3 text-xs text-[#7A5410]">The backend hasn’t reported this document as ready for retrieval, so the answer may be empty or unavailable.</p>}
+          {notReady && <p className="rounded-xl bg-amber/15 p-3 text-xs text-[#7A5410]">This document can answer questions once it is ready.</p>}
           <div>
             <label htmlFor={`${id}-q`} className="mb-1 block text-sm font-semibold">Your question</label>
             <textarea id={`${id}-q`} rows={3} maxLength={MAX_QUESTION} value={question} onChange={(e) => setQuestion(e.target.value)} disabled={loading} className="w-full resize-none rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60" />
@@ -53,12 +53,7 @@ export function AskPanel({ k, doc }: { k: KnowledgeApi; doc: Displayed | null })
               <CopyButton text={k.ask.answer} />
             </div>
             <MessageContent content={k.ask.answer} />
-            {k.ask.source === 'dev-test' && <p className="mt-3 text-xs text-[#7A5410]">Development only: answered through an internal test endpoint that performs no ownership checks.</p>}
-            {k.ask.sources && k.ask.sources.length > 0 && (
-              <details className="mt-3 text-xs"><summary className="cursor-pointer font-semibold text-violet">Retrieved passages ({k.ask.sources.length})</summary>
-                <ul className="mt-2 space-y-2">{k.ask.sources.map((s, i) => <li key={i} className="rounded-lg bg-white p-2 text-muted">{s.chunkIndex !== undefined && <span className="font-semibold">Chunk {s.chunkIndex}: </span>}{(s.content ?? '').slice(0, 400)}</li>)}</ul>
-              </details>
-            )}
+            <p className="mt-3 text-xs text-[#7A5410]">Development only: this route does not exist in production.</p>
           </div>
         )}
       </div>
