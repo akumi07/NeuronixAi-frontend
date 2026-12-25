@@ -4,7 +4,7 @@ import { FileText, Loader2, MessageSquareText, Play, Trash2 } from 'lucide-react
 import { ENABLE_RAG_TEST_ENDPOINTS } from '../../../api/config'
 import type { DocumentPhase } from '../../../api/contracts/documents'
 import { ErrorNotice, Skeleton } from '../../dashboard/components/StateViews'
-import { formatDay, minutesSince } from '../../dashboard/data/formatDate'
+import { formatDay } from '../../dashboard/data/formatDate'
 import { ConfirmDialog } from '../../tasks/components/ConfirmDialog'
 import type { Displayed, KnowledgeApi } from '../hooks/useKnowledge'
 import { formatBytes } from '../lib/validateFile'
@@ -21,8 +21,7 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
   const proc = k.process[doc.id]
   const p = PHASE[doc.phase]
   const ready = doc.phase === 'ready'
-  // A document that is stuck after a server restart can be started again; the backend refuses while it is still working.
-  const canProcess = doc.phase === 'uploaded' || doc.phase === 'failed' || (doc.phase === 'processing' && minutesSince(doc.updatedAt) >= 10)
+  const canProcess = doc.phase === 'uploaded' || doc.phase === 'failed'
   const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold transition hover:border-violet/40 hover:text-violet disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-inherit'
   return (
     <motion.li layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="py-4">

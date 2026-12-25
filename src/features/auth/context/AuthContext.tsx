@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi } from '../api/authApi'
-import { ApiError, apiRequest, apiUpload, type HttpMethod } from '../api/httpClient'
+import { ApiError, apiRequest, apiStream, apiUpload, type HttpMethod } from '../api/httpClient'
 import { readTokenEmail } from '../api/jwtExpiry'
 import { SessionTokens } from './sessionTokens'
 import { clearHandoffDraft } from '../../../lib/handoffDraft'
 import { clearHeldExecution } from '../../../lib/executionHandoff'
 import { clearSelectedDocuments } from '../../../lib/documentSelection'
 import { clearAllAvailability } from '../../../api/availability'
+import type { StreamEvent } from '../../../lib/eventStream'
 
 /** Everything private or session-specific that lives outside React state. */
 const clearPrivateMemory = () => { clearHandoffDraft(); clearHeldExecution(); clearSelectedDocuments(); clearAllAvailability() }
@@ -40,7 +41,11 @@ export type RegisterOutcome =
 
 export type AuthedUpload = <T>(path: string, form: FormData, options?: { signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number }) => Promise<T>
 
+/** Ends when the server closes the stream. */
+export type AuthedStream = (path: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal) => Promise<void>
+
 interface AuthContextValue {
+  authedStream: AuthedStream
   /** Multipart upload with progress; same session handling as authedRequest. */
   authedUpload: AuthedUpload
   /** Sends a request with the access token, renewing it when needed. Signs the user out if it cannot be renewed. */
@@ -135,12 +140,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [tokens],
   )
 
+  const authedStream = useCallback<AuthedStream>(
+    (path, onEvent, signal) => tokens.run((token) => apiStream(path, token, onEvent, signal)),
+    [tokens],
+  )
+
   const clearSessionExpired = useCallback(() => setSessionExpired(false), [])
 
   const value = useMemo<AuthContextValue>(
     () => ({
       authedRequest,
       authedUpload,
+      authedStream,
       email,
       isAuthenticated: status === 'signedIn',
       isRestoring: status === 'restoring',
@@ -151,7 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       clearSessionExpired,
     }),
-    [authedRequest, authedUpload, email, status, sessionExpired, login, register, startSession, logout, clearSessionExpired],
+    [authedRequest, authedUpload, authedStream, email, status, sessionExpired, login, register, startSession, logout, clearSessionExpired],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Bot, Globe, History, Library, MessagesSquare, Settings, LayoutDashboard, Menu, Plus, Sparkles, X } from 'lucide-react'
 import { BrandLogo } from '../../landing/components/BrandLogo'
 import { AccountMenu } from './AccountMenu'
+import { NotificationBell } from '../../notifications/NotificationBell'
 
 interface Props {
   email: string
@@ -69,13 +70,19 @@ export function AppShell({ email, onLogout, active, sidebarExtra, wide, children
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen border-r border-line bg-white/80 lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 z-20 hidden h-screen border-r border-line bg-white/80 lg:block">
+        {sidebar}
+        <div className="absolute right-4 top-4"><NotificationBell /></div>
+      </aside>
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas/90 px-4 backdrop-blur lg:hidden">
         <Link to="/app" aria-label="NeuronixAI dashboard"><BrandLogo /></Link>
+        <div className="flex items-center gap-2">
+        <NotificationBell align="right" />
         <button type="button" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-sidebar" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-lg border border-line bg-white">
           <Menu size={20} aria-hidden="true" />
         </button>
+        </div>
       </header>
 
       {open && (
