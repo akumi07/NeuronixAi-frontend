@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 export function SettingsSection({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="grid gap-6 rounded-3xl border border-line bg-white p-6 shadow-soft lg:grid-cols-[240px_minmax(0,1fr)] lg:p-8">
+    <section id={id} aria-labelledby={`${id}-h`} className="grid gap-6 rounded-3xl border border-line bg-surface p-6 shadow-soft lg:grid-cols-[240px_minmax(0,1fr)] lg:p-8">
       <div>
         <h2 id={`${id}-h`} className="font-display text-xl font-bold">{title}</h2>
         <p className="mt-1 text-sm text-muted">{description}</p>

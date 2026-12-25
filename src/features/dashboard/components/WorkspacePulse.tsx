@@ -7,7 +7,7 @@ import { ErrorNotice, Skeleton } from './StateViews'
 export function WorkspacePulse({ me, conversations, onRetryMe }: { me: Load<CurrentUser>; conversations: Load<Conversation[]>; onRetryMe: () => void }) {
   const list = conversations.status === 'ready' ? conversations.data : null
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet via-indigo to-blue p-6 text-white shadow-lift">
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-brand-deep to-brand p-6 text-white shadow-lift">
       <svg aria-hidden="true" className="absolute -right-6 -top-6 size-40 opacity-20" viewBox="0 0 160 160" fill="none" stroke="#fff">
         <circle cx="80" cy="80" r="30" /><circle cx="80" cy="80" r="55" strokeDasharray="3 6" /><circle cx="135" cy="80" r="5" fill="#fff" /><circle cx="42" cy="38" r="4" fill="#fff" />
       </svg>
@@ -15,7 +15,7 @@ export function WorkspacePulse({ me, conversations, onRetryMe }: { me: Load<Curr
       <dl className="relative mt-5 space-y-5">
         <div>
           <dt className="text-xs uppercase tracking-[0.14em] text-white/90">Conversations</dt>
-          <dd className="font-display text-5xl font-extrabold">{list ? list.length : conversations.status === 'loading' ? <Skeleton className="mt-1 h-10 w-16 bg-white/25" /> : '—'}</dd>
+          <dd className="font-display text-5xl font-extrabold">{list ? list.length : conversations.status === 'loading' ? <Skeleton className="mt-1 h-10 w-16 bg-surface/25" /> : '—'}</dd>
         </div>
         <div>
           <dt className="text-xs uppercase tracking-[0.14em] text-white/90">Last activity</dt>

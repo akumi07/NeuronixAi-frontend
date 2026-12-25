@@ -3,7 +3,7 @@ import { Reveal } from './Reveal'
 
 export function AgentCapabilitiesSection() {
   return (
-    <section id="agents" className="border-y border-line bg-white/70">
+    <section id="agents" className="border-y border-line bg-surface/70">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
         <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end">
           <div>
@@ -22,7 +22,7 @@ export function AgentCapabilitiesSection() {
             return (
               <li key={a.id} className={i % 3 === 1 ? 'lg:translate-y-6' : ''}>
                 <Reveal delay={(i % 3) * 0.07}>
-                  <article className="group relative flex h-full min-h-[200px] flex-col overflow-hidden rounded-3xl border border-line bg-canvas p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lift">
+                  <article className="group relative flex h-full min-h-[200px] flex-col overflow-hidden rounded-3xl border border-line bg-canvas p-6 transition duration-300 hover:-translate-y-1 hover:bg-surface hover:shadow-lift">
                     <span
                       aria-hidden="true"
                       className="absolute -right-10 -top-10 size-32 rounded-full opacity-0 blur-2xl transition duration-500 group-hover:opacity-30"

@@ -26,7 +26,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: Props)
         </div>
       </main>
 
-      <aside aria-hidden="true" className="relative hidden overflow-hidden border-l border-line bg-gradient-to-br from-[#EEEAFF] via-[#EAF1FF] to-[#E4FAFB] lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-12">
+      <aside aria-hidden="true" className="relative hidden overflow-hidden border-l border-line bg-gradient-to-br from-violet/15 via-blue/10 to-cyan/10 lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-12">
         <div className="dot-grid absolute inset-0" />
         <div className="relative flex flex-col items-center text-center">
           <AuthIllustration />

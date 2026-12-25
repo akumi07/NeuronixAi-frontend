@@ -9,7 +9,7 @@ export function PasswordRequirements({ password }: { password: string }) {
       <div className="flex gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${password && i <= level ? bars[Math.max(0, level - 1)] : 'bg-line'}`} />)}
       </div>
-      <p><span className={password.length >= 8 ? 'font-semibold text-[#14704D]' : ''}>{password.length >= 8 ? '✓' : '•'} At least 8 characters (required)</span>{password && <span className="ml-2">Strength: {label}</span>}</p>
+      <p><span className={password.length >= 8 ? 'font-semibold text-success' : ''}>{password.length >= 8 ? '✓' : '•'} At least 8 characters (required)</span>{password && <span className="ml-2">Strength: {label}</span>}</p>
       <p>Tip: mix upper and lower case letters, numbers and symbols.</p>
     </div>
   )

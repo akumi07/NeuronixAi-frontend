@@ -11,10 +11,10 @@ type Tone = 'done' | 'active' | 'idle' | 'error' | 'na'
 
 const toneDot: Record<Tone, string> = {
   done: 'bg-mint text-white border-mint',
-  active: 'bg-violet text-white border-violet animate-pulse',
-  idle: 'bg-white text-muted border-line',
+  active: 'bg-brand text-white border-violet animate-pulse',
+  idle: 'bg-surface text-muted border-line',
   error: 'bg-coral text-white border-coral',
-  na: 'bg-white text-muted/60 border-dashed border-muted/40',
+  na: 'bg-surface text-muted/60 border-dashed border-muted/40',
 }
 
 /**
@@ -52,7 +52,7 @@ export function RunPipeline({ phase, hasConversation, durationMs }: Props) {
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 {s.title}
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.actual ? 'bg-mint/20 text-[#14704D]' : 'border border-dashed border-muted/40 text-muted'}`}>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.actual ? 'bg-mint/20 text-success' : 'border border-dashed border-muted/40 text-muted'}`}>
                   {s.actual ? 'Actual' : 'Not available'}
                 </span>
               </p>

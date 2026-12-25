@@ -3,7 +3,7 @@ import { Reveal } from './Reveal'
 
 export function CoreCapabilitiesSection() {
   return (
-    <section id="capabilities" className="border-t border-line bg-white/70">
+    <section id="capabilities" className="border-t border-line bg-surface/70">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:py-28">
         <Reveal>
           <p className="text-xs font-bold tracking-[0.16em] text-violet">CORE CAPABILITIES</p>

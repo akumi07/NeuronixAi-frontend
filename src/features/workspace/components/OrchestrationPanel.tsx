@@ -18,10 +18,10 @@ export function OrchestrationPanel({ phase, hasConversation, durationMs, message
   const [tab, setTab] = useState<'run' | 'concept'>('run')
   const id = useId()
   const tabCls = (active: boolean) =>
-    `flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${active ? 'bg-white text-violet shadow-sm' : 'text-muted hover:text-ink'}`
+    `flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition ${active ? 'bg-surface text-violet shadow-sm' : 'text-muted hover:text-ink'}`
 
   return (
-    <section aria-label="Task details" className="rounded-3xl border border-line bg-white p-5 shadow-soft">
+    <section aria-label="Task details" className="rounded-3xl border border-line bg-surface p-5 shadow-soft">
       <div role="tablist" aria-label="Task details view" className="flex gap-1 rounded-2xl bg-canvas p-1">
         <button role="tab" id={`${id}-run`} aria-selected={tab === 'run'} aria-controls={`${id}-run-p`} onClick={() => setTab('run')} className={tabCls(tab === 'run')}>This task</button>
         <button role="tab" id={`${id}-concept`} aria-selected={tab === 'concept'} aria-controls={`${id}-concept-p`} onClick={() => setTab('concept')} className={tabCls(tab === 'concept')}>Concept</button>

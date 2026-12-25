@@ -5,7 +5,7 @@ import { FOOTER_LINKS, ROUTES } from '../data/landingContent'
 export function LandingFooter() {
   const linkCls = 'text-sm text-muted transition hover:text-violet'
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-surface">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <BrandLogo />

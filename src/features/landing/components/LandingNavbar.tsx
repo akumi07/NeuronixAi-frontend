@@ -30,7 +30,7 @@ export function LandingNavbar() {
 
         <button
           type="button"
-          className="grid size-10 place-items-center rounded-lg border border-line bg-white text-ink md:hidden"
+          className="grid size-10 place-items-center rounded-lg border border-line bg-surface text-ink md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -41,7 +41,7 @@ export function LandingNavbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-white px-5 pb-5 pt-3 md:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-surface px-5 pb-5 pt-3 md:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
             {NAV_LINKS.map((l) => (
               <a key={l.href} href={l.href} onClick={close} className="rounded-lg px-2 py-3 font-medium text-ink hover:bg-canvas">

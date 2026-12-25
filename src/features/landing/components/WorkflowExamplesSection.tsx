@@ -19,7 +19,7 @@ export function WorkflowExamplesSection() {
         {WORKFLOW_EXAMPLES.map((w, i) => (
           <Reveal key={w.id} delay={i * 0.08}>
             <article
-              className="relative h-full overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+              className="relative h-full overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift"
             >
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: w.color }} />
               <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: w.color }}>{w.label}</p>

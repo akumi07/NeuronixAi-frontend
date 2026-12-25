@@ -14,7 +14,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <div>
           <h1 className="text-3xl font-extrabold">Something went wrong</h1>
           <p className="mt-3 text-muted">The page hit an unexpected problem. Reload the page to continue. You will stay signed in.</p>
-          <button type="button" onClick={() => window.location.assign('/')} className="mt-6 rounded-xl bg-gradient-to-br from-violet to-indigo px-5 py-3 font-semibold text-white">Back to home</button>
+          <button type="button" onClick={() => window.location.assign('/')} className="mt-6 rounded-xl bg-gradient-to-br from-brand to-brand-deep px-5 py-3 font-semibold text-white">Back to home</button>
         </div>
       </main>
     )

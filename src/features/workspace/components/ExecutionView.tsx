@@ -7,10 +7,10 @@ import { resolveAgent } from './agentVisual'
 import { MessageContent } from './MessageContent'
 
 const STATUS: Record<ExecutionStatus, { label: string; cls: string; Icon: typeof Clock; spin?: boolean }> = {
-  QUEUED: { label: 'Queued', cls: 'bg-amber/25 text-[#7A5410]', Icon: Clock },
-  RUNNING: { label: 'Running', cls: 'bg-blue/15 text-[#1F5BB8]', Icon: Loader2, spin: true },
-  COMPLETED: { label: 'Completed', cls: 'bg-mint/20 text-[#14704D]', Icon: CheckCircle2 },
-  FAILED: { label: 'Failed', cls: 'bg-coral/15 text-[#9E2B1B]', Icon: XCircle },
+  QUEUED: { label: 'Queued', cls: 'bg-amber/25 text-warning', Icon: Clock },
+  RUNNING: { label: 'Running', cls: 'bg-blue/15 text-info', Icon: Loader2, spin: true },
+  COMPLETED: { label: 'Completed', cls: 'bg-mint/20 text-success', Icon: CheckCircle2 },
+  FAILED: { label: 'Failed', cls: 'bg-coral/15 text-danger', Icon: XCircle },
   CANCELLED: { label: 'Cancelled', cls: 'bg-line text-muted', Icon: Ban },
   UNKNOWN: { label: 'Unknown status', cls: 'bg-line text-muted', Icon: HelpCircle },
 }
@@ -35,7 +35,7 @@ function StepRow({ step }: { step: ExecutionStep }) {
   const d = duration(step, isTerminal(step.status))
   return (
     <li className="relative flex gap-3">
-      <span aria-hidden="true" className={`z-10 mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white ring-2 ring-line ${step.status === 'COMPLETED' ? 'text-[#14704D]' : step.status === 'FAILED' ? 'text-coral' : step.status === 'RUNNING' ? 'text-blue' : 'text-muted'}`}>
+      <span aria-hidden="true" className={`z-10 mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-surface ring-2 ring-line ${step.status === 'COMPLETED' ? 'text-success' : step.status === 'FAILED' ? 'text-coral' : step.status === 'RUNNING' ? 'text-blue' : 'text-muted'}`}>
         {step.status === 'QUEUED' || step.status === 'UNKNOWN' ? <CircleDashed size={14} /> : <s.Icon size={14} className={s.spin ? 'animate-spin' : ''} />}
       </span>
       <div className="min-w-0 flex-1 pb-3">
@@ -47,7 +47,7 @@ function StepRow({ step }: { step: ExecutionStep }) {
         </p>
         {agent && step.name && <p className="text-xs text-muted">{agent.name}{agent.role ? ` · ${agent.role}` : ''}</p>}
         {step.dependsOn && step.dependsOn.length > 0 && <p className="text-xs text-muted">After step {step.dependsOn.join(', ')}</p>}
-        {step.error?.message && <p className="mt-1 text-xs text-[#9E2B1B]">{clip(step.error.message)}</p>}
+        {step.error?.message && <p className="mt-1 text-xs text-danger">{clip(step.error.message)}</p>}
         {step.result && <details className="mt-1 text-xs"><summary className="cursor-pointer font-semibold text-violet">Step result</summary><div className="mt-1 rounded-lg bg-canvas p-2 text-sm"><MessageContent content={step.result} /></div></details>}
       </div>
     </li>
@@ -96,7 +96,7 @@ function ExecutionCard({ ex, tracker }: { ex: Execution; tracker: ExecutionsApi 
         </div>
       )}
 
-      {ex.error?.message && <p role="alert" className="rounded-xl bg-coral/10 p-3 text-sm text-[#9E2B1B]">{clip(ex.error.message, 400)}</p>}
+      {ex.error?.message && <p role="alert" className="rounded-xl bg-coral/10 p-3 text-sm text-danger">{clip(ex.error.message, 400)}</p>}
       {ex.result && <details className="text-sm"><summary className="cursor-pointer font-semibold text-violet">Execution result</summary><div className="mt-2 rounded-xl bg-canvas p-3"><MessageContent content={ex.result} /></div></details>}
 
       {!terminal && (
@@ -118,7 +118,7 @@ export function ExecutionView({ tracker }: { tracker: ExecutionsApi }) {
       {tracker.failure && <ErrorNotice failure={tracker.failure} onRetry={tracker.recheck} />}
       {tracker.cancelFailure && <ErrorNotice failure={tracker.cancelFailure} />}
       {tracker.pollingStopped && (
-        <p role="status" className="flex items-center gap-2 rounded-xl bg-amber/15 p-3 text-sm text-[#7A5410]">
+        <p role="status" className="flex items-center gap-2 rounded-xl bg-amber/15 p-3 text-sm text-warning">
           Stopped checking for updates. <button type="button" onClick={tracker.recheck} className="inline-flex items-center gap-1 font-semibold underline"><RotateCw size={13} aria-hidden="true" /> Check again</button>
         </p>
       )}

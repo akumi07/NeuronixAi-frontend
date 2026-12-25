@@ -9,7 +9,7 @@ import type { AgentId } from '../../landing/data/landingContent'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-6 shadow-soft">
+    <section className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
       <h2 className="font-display text-xl font-bold">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -30,7 +30,7 @@ export default function AgentDetailPage() {
 
   if (!profile) {
     return (
-      <div className="rounded-3xl border border-dashed border-line bg-white/70 p-10 text-center">
+      <div className="rounded-3xl border border-dashed border-line bg-surface/70 p-10 text-center">
         <h1 className="font-display text-2xl font-bold">Capability not found</h1>
         <p className="mt-2 text-muted">That capability isn’t in the directory.</p>
         <Link to="/app/agents" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-violet hover:underline"><ArrowLeft size={16} aria-hidden="true" /> Back to the directory</Link>
@@ -51,7 +51,7 @@ export default function AgentDetailPage() {
     <div className="space-y-6">
       <Link to="/app/agents" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-violet"><ArrowLeft size={16} aria-hidden="true" /> All capabilities</Link>
 
-      <header className="relative overflow-hidden rounded-[2rem] border border-line bg-white p-6 shadow-soft sm:p-8">
+      <header className="relative overflow-hidden rounded-[2rem] border border-line bg-surface p-6 shadow-soft sm:p-8">
         <span aria-hidden="true" className="absolute -right-20 -top-20 size-72 rounded-full opacity-[0.12]" style={{ background: agent.color }} />
         <div className="relative flex flex-wrap items-start gap-5">
           <span className="grid size-20 place-items-center rounded-3xl" style={{ background: `${agent.color}1F`, color: agent.color }}><Icon size={38} aria-hidden="true" /></span>
@@ -90,7 +90,7 @@ export default function AgentDetailPage() {
             <ul className="space-y-3">
               {examples.map((ex) => (
                 <li key={ex}>
-                  <button type="button" onClick={() => tryExample(ex)} className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-canvas px-4 py-3 text-left transition hover:border-violet/40 hover:bg-white">
+                  <button type="button" onClick={() => tryExample(ex)} className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-canvas px-4 py-3 text-left transition hover:border-violet/40 hover:bg-surface">
                     <Wand2 size={16} className="shrink-0" style={{ color: agent.color }} aria-hidden="true" />
                     <span className="flex-1">“{ex}”</span>
                     <ArrowUpRight size={16} className="shrink-0 text-muted group-hover:text-violet" aria-hidden="true" />

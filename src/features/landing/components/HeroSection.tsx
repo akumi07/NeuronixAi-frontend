@@ -13,7 +13,7 @@ export function HeroSection() {
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 lg:pb-28 lg:pt-20">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full border border-violet/20 bg-white px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-violet shadow-sm">
+          <p className="inline-flex items-center gap-2 rounded-full border border-violet/20 bg-surface px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-violet shadow-sm">
             <span className="size-1.5 rounded-full bg-gradient-to-br from-violet to-cyan" />
             INTELLIGENT MULTI-AGENT AI
           </p>

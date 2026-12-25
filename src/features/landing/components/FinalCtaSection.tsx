@@ -6,7 +6,7 @@ export function FinalCtaSection() {
   return (
     <section id="get-started" className="px-5 pb-20 sm:px-8 lg:pb-28">
       <Reveal>
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet via-indigo to-blue px-6 py-16 text-center text-white sm:px-12 lg:py-24">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand via-brand-deep to-brand px-6 py-16 text-center text-white sm:px-12 lg:py-24">
           <svg aria-hidden="true" className="absolute inset-0 size-full opacity-20" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 400" fill="none">
             <g stroke="#fff" strokeWidth="1">
               <path d="M0 300 C200 240 300 360 520 280 S720 200 800 240" />

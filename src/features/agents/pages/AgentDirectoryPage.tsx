@@ -41,7 +41,7 @@ export default function AgentDirectoryPage() {
               maxLength={80}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, input, or output"
-              className="w-full rounded-xl border border-line bg-white py-3 pl-11 pr-4 shadow-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15"
+              className="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-4 shadow-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15"
             />
           </div>
           <p role="status" className="text-sm text-muted">{results.length} of {AGENT_PROFILES.length} capabilities</p>
@@ -70,10 +70,10 @@ export default function AgentDirectoryPage() {
       </div>
 
       {results.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line bg-white/70 p-10 text-center">
+        <div className="rounded-3xl border border-dashed border-line bg-surface/70 p-10 text-center">
           <h2 className="font-display text-xl font-bold">No capabilities match</h2>
           <p className="mt-1 text-sm text-muted">Try a different search or clear the filter.</p>
-          <button type="button" onClick={() => { setQuery(''); setCategory(null) }} className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-violet/40 hover:text-violet">
+          <button type="button" onClick={() => { setQuery(''); setCategory(null) }} className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-violet/40 hover:text-violet">
             <X size={14} aria-hidden="true" /> Clear filters
           </button>
         </div>
@@ -85,7 +85,7 @@ export default function AgentDirectoryPage() {
               <li key={agent.id}>
                 <Link
                   to={`/app/agents/${agent.id}`}
-                  className="group relative grid items-center gap-5 overflow-hidden rounded-3xl border border-line bg-white p-5 pl-7 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-6 sm:pl-8"
+                  className="group relative grid items-center gap-5 overflow-hidden rounded-3xl border border-line bg-surface p-5 pl-7 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:p-6 sm:pl-8"
                 >
                   <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: agent.color }} />
                   <span aria-hidden="true" className="absolute -right-16 -top-16 size-48 rounded-full opacity-[0.07] transition group-hover:opacity-[0.14]" style={{ background: agent.color }} />

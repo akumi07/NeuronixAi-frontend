@@ -120,8 +120,8 @@ export function MessageContent({ content }: { content: string }) {
         switch (b.type) {
           case 'code':
             return (
-              <figure key={i} className="overflow-hidden rounded-xl border border-line bg-[#F3F4FB] text-left">
-                <figcaption className="flex items-center justify-between border-b border-line bg-white/70 px-3 py-1">
+              <figure key={i} className="overflow-hidden rounded-xl border border-line bg-canvas text-left">
+                <figcaption className="flex items-center justify-between border-b border-line bg-surface/70 px-3 py-1">
                   <span className="font-mono text-xs text-muted">{b.lang || 'code'}</span>
                   <CopyButton text={b.value} />
                 </figcaption>

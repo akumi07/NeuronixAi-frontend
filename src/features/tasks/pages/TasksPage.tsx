@@ -50,7 +50,7 @@ export default function TasksPage({ email }: { email: string }) {
         <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] sm:text-5xl">Everything you’ve asked, in one place.</h1>
       </div>
       {notice && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl border border-mint/50 bg-mint/15 p-3 text-sm font-semibold text-[#14704D]">
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl border border-mint/50 bg-mint/15 p-3 text-sm font-semibold text-success">
           <CheckCircle2 size={16} aria-hidden="true" /> {notice}
           <button type="button" onClick={() => setNotice(null)} className="ml-auto text-xs underline">Dismiss</button>
         </p>
@@ -61,7 +61,7 @@ export default function TasksPage({ email }: { email: string }) {
         </div>
         <div className={showDetail ? '' : 'hidden xl:block'}>
           {!showDetail && (
-            <div className="rounded-3xl border border-dashed border-line bg-white/60 p-10 text-center">
+            <div className="rounded-3xl border border-dashed border-line bg-surface/60 p-10 text-center">
               <h2 className="font-display text-xl font-bold">Select a task</h2>
               <p className="mx-auto mt-1 max-w-sm text-sm text-muted">Pick a task to see its original goal, final result, and the conversation behind it.</p>
             </div>

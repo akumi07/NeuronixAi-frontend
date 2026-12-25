@@ -5,15 +5,15 @@ import { ENABLE_RAG_TEST_ENDPOINTS } from '../../../api/config'
 import type { DocumentPhase } from '../../../api/contracts/documents'
 import { ErrorNotice, Skeleton } from '../../dashboard/components/StateViews'
 import { formatDay } from '../../dashboard/data/formatDate'
-import { ConfirmDialog } from '../../tasks/components/ConfirmDialog'
+import { ConfirmDialog } from '../../../components/ui/Modal'
 import type { Displayed, KnowledgeApi } from '../hooks/useKnowledge'
 import { formatBytes } from '../lib/validateFile'
 
 const PHASE: Record<DocumentPhase, { label: string; cls: string }> = {
-  uploaded: { label: 'Uploaded', cls: 'bg-blue/10 text-[#1F5BB8]' },
-  processing: { label: 'Processing', cls: 'bg-amber/25 text-[#7A5410]' },
-  ready: { label: 'Ready for retrieval', cls: 'bg-mint/20 text-[#14704D]' },
-  failed: { label: 'Processing failed', cls: 'bg-coral/15 text-[#9E2B1B]' },
+  uploaded: { label: 'Uploaded', cls: 'bg-blue/10 text-info' },
+  processing: { label: 'Processing', cls: 'bg-amber/25 text-warning' },
+  ready: { label: 'Ready for retrieval', cls: 'bg-mint/20 text-success' },
+  failed: { label: 'Processing failed', cls: 'bg-coral/15 text-danger' },
   unknown: { label: 'Status not confirmed', cls: 'bg-line text-muted' },
 }
 
@@ -27,7 +27,7 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
     <motion.li layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="py-4">
       <div className="flex items-start gap-3">
         <input type="checkbox" checked={k.selected.has(doc.id)} onChange={() => k.toggleSelected(doc.id)} aria-label={`Use ${doc.fileName} as context in the workspace`} className="mt-3.5 size-4 shrink-0 accent-violet" />
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint/20 text-[#14704D]"><FileText size={20} aria-hidden="true" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint/20 text-success"><FileText size={20} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{doc.fileName}</p>
           <p className="text-xs text-muted">{formatBytes(doc.fileSize)} · Uploaded {formatDay(doc.createdAt) || 'just now'} · ID {doc.id}</p>
@@ -37,7 +37,7 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
             {doc.phase === 'uploaded' && <span className="rounded-full border border-dashed border-muted/40 px-2.5 py-1 font-semibold text-muted">Not indexed yet</span>}
             {ready && doc.pageCount && <span className="text-muted">{doc.pageCount} {doc.pageCount === 1 ? 'page' : 'pages'}</span>}
           </p>
-          {doc.phase === 'failed' && doc.failureReason && <p className="mt-1 text-xs text-[#9E2B1B]">{doc.failureReason.slice(0, 240)}</p>}
+          {doc.phase === 'failed' && doc.failureReason && <p className="mt-1 text-xs text-danger">{doc.failureReason.slice(0, 240)}</p>}
           {doc.phase === 'uploaded' && <p className="mt-1 text-xs text-muted">This file is stored but can’t be used for answers yet. Choose Process.</p>}
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -67,7 +67,7 @@ export function DocumentList({ k, askId, onAsk }: { k: KnowledgeApi; askId: stri
   const [deleting, setDeleting] = useState(false)
 
   return (
-    <section aria-label="Documents" className="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
+    <section aria-label="Documents" className="rounded-3xl border border-line bg-surface p-5 shadow-soft sm:p-6">
       <h2 className="font-display text-xl font-bold">Your documents</h2>
 
       {k.list.phase === 'loading' && <div aria-busy="true" className="mt-4 space-y-3"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>}
