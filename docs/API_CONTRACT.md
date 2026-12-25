@@ -20,7 +20,10 @@ Every endpoint is registered once with a status:
 | GET | `/api/v1/conversations/{id}/messages` | → `[{id,role,content,createdAt}]` |
 | DELETE | `/api/v1/conversations/{id}/deleteConversation` | → text |
 | POST | `/api/v1/chat` | `{conversationId?,message}` → `{conversationId,response}` |
-| POST | `/api/v1/documents` | multipart `file` → `{id,fileName,fileType,fileSize,status:"UPLOADED",createdAt,updatedAt}` |
+| POST | `/api/v1/documents` | multipart `file` → document `{id,fileName,fileType,fileSize,status,failureReason?,pageCount?,chunkCount,createdAt,updatedAt}`. The same file again returns the existing document |
+| GET | `/api/v1/documents?page=0&size=100` | `[document]`, newest first, with the header `X-Has-More` |
+| POST | `/api/v1/documents/{id}/process` | 202 with the document. 409 `DOCUMENT_BEING_PROCESSED` or `DOCUMENT_ALREADY_PROCESSED` |
+| DELETE | `/api/v1/documents/{id}` | 204 |
 | GET | `/actuator/health` | → `{status}` |
 
 The legacy `forget-password` → `new-password` reset (which hands out a normal access token) is **no longer used** by the UI.
@@ -44,14 +47,6 @@ The legacy `forget-password` → `new-password` reset (which hands out a normal 
 - `execution` = `{executionId, conversationId?, prompt?, status: QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED, selectedAgents:[{id,name?,capability?,role?}|string], steps:[{id,name?,agent?,status,startedAt?,finishedAt?,durationMs?,attempt?,dependsOn?,result?,error?:{code?,message?}}], result?, error?:{code?,message?}, createdAt?, updatedAt?, durationMs?, retryCount?}`
 - Error messages in `error.message` are displayed (truncated), so the backend must only send messages that are safe to show.
 - The UI shows agents, steps, durations and statuses only when the backend returns them. It never infers progress. While the orchestration route is missing, chat uses `/api/v1/chat`.
-
-**Documents / RAG**
-- `GET /api/v1/documents` → `[document]` with `status` and optional `chunkCount`, `failureReason`
-- `DELETE /api/v1/documents/{id}`
-- `POST /api/v1/documents/{id}/process` → document (status `PROCESSING`…)
-- `POST /api/v1/documents/{id}/ask` `{question, topK?}` → `{answer, sources?:[{chunkIndex?,content?,similarity?}]}`
-- Status vocabulary: `UPLOADED`, `PROCESSING`/`EXTRACTING`/`CHUNKING`/`EMBEDDING`/`QUEUED`, ready = `INDEXED`/`READY`/`EMBEDDED`, `FAILED`/`ERROR`. A document is shown as "Ready for retrieval" only for the ready set; the current backend only ever returns `UPLOADED`.
-- Test routes (used by the Knowledge screen while production endpoints don't exist; ON by default in dev builds, OFF in production unless `VITE_ENABLE_RAG_TEST_ENDPOINTS=true`): `POST /api/v1/documents/test/{id}/chunk`, `POST /api/v1/rag/test/documents/{id}/embeddings`, `GET /api/v1/rag/test/documents/{id}/ask?question=&topK=`. They have no ownership checks; do not expose them in production.
 
 ## Error handling (`src/api/errors.ts`, `src/api/normalize.ts`)
 Every backend error has the body `{timestamp,status,error,message,path,fieldErrors?}`. `error` is a stable code. The client keeps only that code (matching `^[A-Z][A-Z0-9_]{2,63}$`) and discards prose.

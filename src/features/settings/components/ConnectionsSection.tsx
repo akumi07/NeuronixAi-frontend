@@ -8,7 +8,7 @@ import { settingsApi } from '../api/settingsApi'
 
 const FEATURES: Array<[FeatureKey, string]> = [
   ['registerOtp', 'Email verification (sign-up codes)'], ['passwordResetOtp', 'Password reset by email code'], ['orchestration', 'Automatic agent selection'],
-  ['executions', 'Execution tracking'], ['documentList', 'Document list'], ['documentProcess', 'Document processing'], ['documentQa', 'Document questions'], ['documentDelete', 'Delete document'],
+  ['executions', 'Execution tracking'],
 ]
 
 function FeatureRow({ feature, label }: { feature: FeatureKey; label: string }) {

@@ -15,8 +15,8 @@ describe('callEndpoint', () => {
     expect(isMarkedUnavailable('orchestration')).toBe(true)
   })
   it('does not mark a feature unavailable for a real resource 404', async () => {
-    await expect(callEndpoint(failing(404, { code: 'DOCUMENT_NOT_FOUND' }), ENDPOINTS.documents.ask, { params: '1' })).rejects.toBeInstanceOf(ApiError)
-    expect(isMarkedUnavailable('documentQa')).toBe(false)
+    await expect(callEndpoint(failing(404, { code: 'CONVERSATION_NOT_FOUND' }), ENDPOINTS.conversations.executions, { params: 1 })).rejects.toBeInstanceOf(ApiError)
+    expect(isMarkedUnavailable('executions')).toBe(false)
   })
   it('does not mark anything for failures like 500/503/network', async () => {
     await expect(callEndpoint(failing(500), ENDPOINTS.orchestrations.start)).rejects.toBeTruthy()
@@ -34,7 +34,7 @@ describe('callEndpoint', () => {
     expect(await callEndpoint(returning({ id: 7 }), ENDPOINTS.users.me, { schema: z.object({ id: z.number() }) })).toEqual({ id: 7 })
   })
   it('builds paths from params and marks the right feature', async () => {
-    expect(ENDPOINTS.documents.ask.path('12')).toBe('/api/v1/documents/12/ask')
+    expect(ENDPOINTS.documents.process.path('12')).toBe('/api/v1/documents/12/process')
     expect(ENDPOINTS.conversations.executions.path(5)).toBe('/api/v1/conversations/5/executions')
     expect(ENDPOINTS.orchestrations.get.path('a/b')).toBe('/api/v1/orchestrations/a%2Fb')
   })
