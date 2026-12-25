@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/AuthShell'
 import { FormAlert, PasswordField, SubmitButton, TextField } from '../components/FormControls'
 import { describeAuthFailure, type AuthFailure } from '../api/authErrors'
+import { ApiError } from '../../../api/errors'
 import { useAuth } from '../context/AuthContext'
+import { useAuthFlow } from '../flow/AuthFlowContext'
 import { loginSchema, type LoginValues } from '../schemas'
 
 export default function LoginPage() {
   const { login, sessionExpired } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { setRegistration } = useAuthFlow()
   const notice = (location.state as { notice?: string } | null)?.notice
   const passwordReset = notice === 'password-reset' || notice === 'password-changed'
   const registered = notice === 'registered'
@@ -27,6 +31,11 @@ export default function LoginPage() {
     try {
       await login(email, password)
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') {
+        setRegistration({ email, resendAfterSeconds: 0 })
+        navigate('/register/verify')
+        return
+      }
       setFailure(describeAuthFailure(e, 'login'))
       resetField('password')
     }

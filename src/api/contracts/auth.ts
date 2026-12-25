@@ -2,10 +2,10 @@ import { z } from 'zod'
 
 /**
  * AUTH CONTRACTS
- *  implemented: login, register (legacy: returns an access token immediately), logout, new-password (authenticated change)
- *  proposed   : OTP registration / OTP password recovery (see docs/API_CONTRACT.md). Not implemented in the Spring Boot backend yet.
+ * All implemented by com.neuronix.auth.AuthController. Registration answers with an access token, or with a
+ * pending-verification state when the backend has email verification switched on.
  */
-export const OTP_LENGTH = 4
+export const OTP_LENGTH = 6
 
 export const accessTokenResponse = z.object({ accessToken: z.string().min(1) })
 export type AccessTokenResponse = z.infer<typeof accessTokenResponse>

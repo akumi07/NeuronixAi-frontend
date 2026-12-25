@@ -11,7 +11,7 @@ interface Props {
   label?: string
 }
 
-/** Four separated numeric cells with auto-advance, backspace navigation and paste support. */
+/** Separated numeric cells with auto-advance, backspace navigation and paste support. */
 export function OtpInput({ value, onChange, onComplete, disabled, error, label = 'Verification code' }: Props) {
   const refs = useRef<Array<HTMLInputElement | null>>([])
   const uid = useId()
@@ -50,7 +50,7 @@ export function OtpInput({ value, onChange, onComplete, disabled, error, label =
   return (
     <div role="group" aria-labelledby={`${uid}-l`} aria-describedby={error ? `${uid}-e` : undefined}>
       <p id={`${uid}-l`} className="mb-2 text-sm font-semibold">{label}</p>
-      <div className="flex gap-3">
+      <div className="flex gap-2 sm:gap-3">
         {Array.from({ length: OTP_LENGTH }, (_, i) => (
           <input
             key={i}
@@ -67,7 +67,7 @@ export function OtpInput({ value, onChange, onComplete, disabled, error, label =
             aria-label={`Digit ${i + 1} of ${OTP_LENGTH}`}
             aria-invalid={error ? true : undefined}
             maxLength={OTP_LENGTH}
-            className={`size-14 rounded-xl border bg-white text-center font-display text-2xl font-bold shadow-sm outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60 sm:size-16 ${error ? 'border-coral' : 'border-line'}`}
+            className={`h-14 w-full min-w-0 max-w-14 rounded-xl border bg-white text-center font-display text-2xl font-bold shadow-sm outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60 ${error ? 'border-coral' : 'border-line'}`}
           />
         ))}
       </div>

@@ -28,7 +28,9 @@ automated scans (grep, `npm audit`), unit tests, and scripted browser runs again
 ## Checks run
 `npm run lint` clean · `npm run build` (tsc + vite) clean · `npm test` 27 passing (validation, date helpers, auth error mapping, API client behaviour, safe rendering, preferences) · scripted browser flows for: unauthenticated access, expired session, masked-401, network failure, health-check failure, validation failures, wrong current password, password change + relogin, two-account isolation, foreign ids, duplicate/invalid uploads, delete failure/success, CSP.
 
-## Backend gaps (not changed; need separate work)
+## Backend gaps (as found in this audit)
+Update, December 2026: gaps 1 to 5 and 8 to 10 are fixed by the Phase 1 backend pull requests, and tokens are no longer printed (6). The rest of this document describes the state at the time of the audit; for how sessions work now, see `AUTHENTICATION.md`.
+
 Verified by reading the Spring Boot source:
 1. **Password reset takeover**: `POST /auth/forget-password` is public and returns a valid 24h access token for any email; `/auth/new-password` accepts it. Anyone knowing an email can take over that account.
 2. `/auth/new-password` accepts any valid access token (no current-password check) and does not revoke existing tokens; Settings re-verifies the current password via `/auth/login` on the client as a mitigation, which a direct API caller can bypass.

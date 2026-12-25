@@ -10,7 +10,7 @@ const stub = (impl: (url: string, init: RequestInit) => Promise<Response>) => {
 }
 
 describe('apiRequest', () => {
-  it('sends the bearer token, omits cookies, and disables caching', async () => {
+  it('sends the bearer token, omits cookies outside /auth, and disables caching', async () => {
     const f = stub(async () => new Response('{"ok":true}'))
     await apiRequest('GET', '/api/v1/x', { bearer: 'tok' })
     const init = f.mock.calls[0][1]
@@ -18,6 +18,11 @@ describe('apiRequest', () => {
     expect(init.credentials).toBe('omit')
     expect(init.cache).toBe('no-store')
     expect(init.referrerPolicy).toBe('no-referrer')
+  })
+  it('sends the refresh cookie to auth endpoints only', async () => {
+    const f = stub(async () => new Response('{}'))
+    await apiRequest('POST', '/api/v1/auth/refresh')
+    expect(f.mock.calls[0][1].credentials).toBe('include')
   })
   it('lets the browser set the multipart content type for FormData', async () => {
     const f = stub(async () => new Response('{}'))
@@ -43,7 +48,7 @@ describe('apiRequest', () => {
 
 describe('apiRequest error and retry behaviour', () => {
   it('keeps only a stable error code from JSON error bodies and drops prose', async () => {
-    stub(async () => new Response(JSON.stringify({ code: 'DOCUMENT_NOT_FOUND', message: 'java.lang.NullPointerException at com.x', trace: 'secret' }), { status: 404 }))
+    stub(async () => new Response(JSON.stringify({ error: 'DOCUMENT_NOT_FOUND', message: 'java.lang.NullPointerException at com.x', trace: 'secret' }), { status: 404 }))
     const err = (await apiRequest('GET', '/x').catch((e: unknown) => e)) as ApiError
     expect(err.status).toBe(404)
     expect(err.code).toBe('DOCUMENT_NOT_FOUND')
@@ -53,7 +58,7 @@ describe('apiRequest error and retry behaviour', () => {
     stub(async () => new Response('<html>Whitelabel Error Page</html>', { status: 500 }))
     const err = (await apiRequest('POST', '/x').catch((e: unknown) => e)) as ApiError
     expect(err.code).toBeUndefined()
-    stub(async () => new Response(JSON.stringify({ code: 'bad code!' }), { status: 400 }))
+    stub(async () => new Response(JSON.stringify({ error: 'bad code!' }), { status: 400 }))
     expect(((await apiRequest('POST', '/x').catch((e: unknown) => e)) as ApiError).code).toBeUndefined()
   })
   it('reads Retry-After on 429', async () => {

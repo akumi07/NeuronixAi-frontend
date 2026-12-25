@@ -60,7 +60,7 @@ export function OtpVerifyForm({ maskedEmail, initialCooldownSeconds, verify, res
 
   return (
     <form method="post" noValidate onSubmit={(e) => { e.preventDefault(); void submit(code) }} className="space-y-5">
-      <p className="text-sm text-muted">We sent a 4-digit code to <strong className="text-ink">{maskedEmail}</strong>. It expires soon, so enter it now.</p>
+      <p className="text-sm text-muted">We sent a 6-digit code to <strong className="text-ink">{maskedEmail}</strong>. It expires soon, so enter it now.</p>
       {resent && <FormAlert tone="success" title="New code requested">Check your inbox for the latest code.</FormAlert>}
       {failure && !fieldError && <ErrorNotice failure={failure} />}
       <OtpInput value={code} onChange={setCode} onComplete={(v) => void submit(v)} disabled={submitting} error={fieldError} />
