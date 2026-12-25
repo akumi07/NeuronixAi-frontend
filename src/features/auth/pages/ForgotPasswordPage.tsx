@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
     <AuthShell
       eyebrow="ACCOUNT RECOVERY"
       title="Reset your password"
-      subtitle="Enter your email and we’ll send a 4-digit verification code."
+      subtitle="Enter your email and we’ll send a 6-digit verification code."
       footer={<Link to="/login" className="font-semibold text-violet hover:underline">Back to sign in</Link>}
     >
       {failure && <ErrorNotice failure={failure} />}

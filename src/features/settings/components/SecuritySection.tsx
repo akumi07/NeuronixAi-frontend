@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
-import { authApi } from '../../auth/api/authApi'
+import { useApi } from '../../../api/call'
+import { ENDPOINTS } from '../../../api/endpoints'
 import { ApiError } from '../../auth/api/httpClient'
 import { describeFailure, type Failure } from '../../dashboard/api/failures'
 import { useAuth } from '../../auth/context/AuthContext'
@@ -21,33 +22,22 @@ const schema = z
 type Values = z.infer<typeof schema>
 
 export function SecuritySection() {
-  const { email, authedRequest, logout } = useAuth()
+  const { logout } = useAuth()
+  const call = useApi()
   const navigate = useNavigate()
   const [failure, setFailure] = useState<Failure | null>(null)
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) })
 
-  /**
-   * The backend's only password-change contract is POST /auth/new-password with a bearer token and no current-password check.
-   * To avoid a stolen token being enough, we first re-verify the current password through the real login endpoint
-   * (the returned token is discarded), then call new-password with the session token, then sign out.
-   */
+  /** The backend checks the current password and then ends every session, including this one. */
   const onSubmit = handleSubmit(async ({ current, password }) => {
     setFailure(null)
-    if (!email) return
     try {
-      await authApi.login(email, current)
+      await call(ENDPOINTS.auth.changePassword, { body: { currentPassword: current, newPassword: password } })
     } catch (e) {
       reset({ current: '', password: '', confirm: '' })
-      setFailure(e instanceof ApiError && e.kind === 'http' && (e.status === 401 || e.status === 403 || e.status === 400)
+      setFailure(e instanceof ApiError && e.code === 'CURRENT_PASSWORD_INCORRECT'
         ? { title: 'Current password is incorrect', message: 'Check it and try again.' }
         : describeFailure(e))
-      return
-    }
-    try {
-      await authedRequest<void>('POST', '/api/v1/auth/new-password', { body: { password } })
-    } catch (e) {
-      reset({ current: '', password: '', confirm: '' })
-      setFailure(describeFailure(e))
       return
     }
     await logout()
@@ -63,7 +53,7 @@ export function SecuritySection() {
         <PasswordField label="Confirm new password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
         <SubmitButton loading={isSubmitting}>{isSubmitting ? 'Updating…' : 'Update password'}</SubmitButton>
       </form>
-      <p className="max-w-md text-xs text-muted">After a change you’ll be signed out here and asked to sign in again. The backend doesn’t revoke tokens already issued, so other signed-in sessions may stay active until they expire.</p>
+      <p className="max-w-md text-xs text-muted">After a change you’ll be signed out on every device and asked to sign in again.</p>
     </SettingsSection>
   )
 }

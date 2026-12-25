@@ -8,7 +8,7 @@ export type { ApiErrorKind } from '../../../api/errors'
 /**
  * Shared fetch wrapper for the NeuronixAI Spring Boot API (the only backend the browser talks to).
  * - Base URL comes from src/api/config.ts. Same-origin by default.
- * - Never sends cookies, never caches, never logs bodies (dev diagnostics carry method/path/status/code only).
+ * - Sends cookies only to /auth (the HttpOnly refresh cookie), never caches, never logs bodies (dev diagnostics carry method/path/status/code only).
  * - Error bodies are reduced to a stable `code`; server prose is discarded.
  * - Idempotent GETs are retried a couple of times on network errors and 502/503/504; writes are never retried.
  */
@@ -25,6 +25,9 @@ interface RequestOptions {
 
 export type HttpMethod = 'GET' | 'POST' | 'DELETE'
 
+/** The only paths that use the refresh cookie. */
+const COOKIE_PATH = '/api/v1/auth/'
+
 const CODE_PATTERN = /^[A-Z][A-Z0-9_]{2,63}$/
 const RETRYABLE = new Set([502, 503, 504])
 const MAX_GET_ATTEMPTS = 3
@@ -34,12 +37,17 @@ const buildUrl = (path: string, query?: RequestOptions['query']) => {
   return `${API_BASE_URL}${path}${qs ? `?${qs}` : ''}`
 }
 
+/** The backend's stable code is the `error` field of its error body. */
+const codeFrom = (body: string): string | undefined => {
+  const code = (JSON.parse(body) as { error?: unknown }).error
+  return typeof code === 'string' && CODE_PATTERN.test(code) ? code : undefined
+}
+
 async function readErrorCode(res: Response): Promise<string | undefined> {
   try {
     const text = await res.text()
     if (!text.startsWith('{')) return undefined
-    const code = (JSON.parse(text) as { code?: unknown }).code
-    return typeof code === 'string' && CODE_PATTERN.test(code) ? code : undefined
+    return codeFrom(text)
   } catch {
     return undefined
   }
@@ -69,7 +77,7 @@ async function once<T>(method: HttpMethod, path: string, { body, bearer, timeout
       method,
       headers,
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
-      credentials: 'omit',
+      credentials: path.startsWith(COOKIE_PATH) ? 'include' : 'omit',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
@@ -92,7 +100,7 @@ async function once<T>(method: HttpMethod, path: string, { body, bearer, timeout
   try {
     return JSON.parse(text) as T
   } catch {
-    return text as T // e.g. /logout returns a plain string
+    return text as T
   }
 }
 
@@ -135,8 +143,7 @@ export function apiUpload<T>(path: string, form: FormData, { bearer, timeoutMs =
       }
       let code: string | undefined
       try {
-        const c = (JSON.parse(xhr.responseText) as { code?: unknown }).code
-        if (typeof c === 'string' && CODE_PATTERN.test(c)) code = c
+        code = codeFrom(xhr.responseText)
       } catch { /* non-JSON error body */ }
       const ra = Number(xhr.getResponseHeader('Retry-After'))
       devLog('upload http error', { method: 'POST', path, status: xhr.status, code })

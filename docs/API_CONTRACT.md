@@ -11,9 +11,10 @@ Every endpoint is registered once with a status:
 | Method | Path | Request → Response |
 |---|---|---|
 | POST | `/api/v1/auth/login` | `{email,password}` → `{accessToken}` |
-| POST | `/api/v1/auth/register` | `{email,password}` → `{accessToken}` (no OTP today; a pending body is also understood, see below) |
-| POST | `/api/v1/auth/logout` | Bearer → text |
-| POST | `/api/v1/auth/new-password` | Bearer, `{password}` → 200 (used only for the authenticated change-password form in Settings) |
+| POST | `/api/v1/auth/register` | `{email,password}` → `{accessToken}`, or a pending body when email verification is on (see below) |
+| POST | `/api/v1/auth/logout` | Bearer and/or refresh cookie → 204 |
+| POST | `/api/v1/auth/refresh` | refresh cookie → `{accessToken}` |
+| POST | `/api/v1/auth/change-password` | Bearer, `{currentPassword,newPassword}` → 204; all sessions end |
 | GET | `/api/v1/users/me` | → `{id,email,createdAt}` |
 | GET | `/api/v1/conversations` | → `[{id,title,createdAt,updatedAt}]` |
 | GET | `/api/v1/conversations/{id}/messages` | → `[{id,role,content,createdAt}]` |
@@ -25,7 +26,7 @@ Every endpoint is registered once with a status:
 The legacy `forget-password` → `new-password` reset (which hands out a normal access token) is **no longer used** by the UI.
 
 ## Proposed (not implemented; the UI handles "not available" for each)
-**Auth (OTP, 4 digits)**
+**Auth (OTP, 6 digits): implemented**
 - `POST /api/v1/auth/register` may answer `{status:"PENDING_VERIFICATION", maskedEmail?, resendAvailableInSeconds?, expiresInSeconds?}`. The UI then goes to `/register/verify` and creates no session.
 - `POST /api/v1/auth/verify-email-otp` `{email,otp}` → `{accessToken}` (signs in) or `{status:"VERIFIED"}` (user logs in).
 - `POST /api/v1/auth/resend-otp` `{email,purpose:"REGISTRATION"|"PASSWORD_RESET"}` → `{resendAvailableInSeconds?}`
@@ -53,7 +54,7 @@ The legacy `forget-password` → `new-password` reset (which hands out a normal 
 - Test routes (used by the Knowledge screen while production endpoints don't exist; ON by default in dev builds, OFF in production unless `VITE_ENABLE_RAG_TEST_ENDPOINTS=true`): `POST /api/v1/documents/test/{id}/chunk`, `POST /api/v1/rag/test/documents/{id}/embeddings`, `GET /api/v1/rag/test/documents/{id}/ask?question=&topK=`. They have no ownership checks; do not expose them in production.
 
 ## Error handling (`src/api/errors.ts`, `src/api/normalize.ts`)
-Suggested standard body (a proposal, not an existing backend behaviour): `{timestamp,status,error,code,message,path}`. The client keeps only `code` (matching `^[A-Z][A-Z0-9_]{2,63}$`) and discards prose.
+Every backend error has the body `{timestamp,status,error,message,path,fieldErrors?}`. `error` is a stable code. The client keeps only that code (matching `^[A-Z][A-Z0-9_]{2,63}$`) and discards prose.
 
 | Situation | Treated as |
 |---|---|
@@ -63,11 +64,9 @@ Suggested standard body (a proposal, not an existing backend behaviour): `{times
 | the same responses on an implemented endpoint | missing resource / unsupported / server error (never "in development") |
 | 400/422 · 403 · 409 · 429 (+`Retry-After`) · 502/504 · 503 · other 5xx | validation · forbidden · conflict · rate limited · bad gateway · service unavailable · server |
 | network / timeout / malformed JSON | handled errors; the UI stays usable |
-| genuine 401 (session probe `/users/me` also 401) | sign out with a notice |
+| 401 on an authenticated call | renew the token and repeat once; sign out with a notice if the refresh token is rejected |
 
 Confirmed-unavailable features are remembered for the tab so unsupported requests aren't repeated; "Check again" (Settings → Connections, or the notice) clears them. Idempotent GETs are retried up to 3 times on network errors and 502/503/504; writes are never retried. Dev builds log only method, path (no query), status and code.
-
-> Why 401 can mean "missing route": Spring Security secures the `/error` dispatch, so missing routes and server errors surface as 401. Fix on the backend with `.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()` and real exception handlers; the frontend does not rely on it.
 
 ## Configuration
 `src/api/config.ts`: `VITE_API_BASE_URL` (origin only, default same-origin), `VITE_DEV_API_TARGET` (dev proxy), `VITE_ENABLE_RAG_TEST_ENDPOINTS` (default on in dev, off in production). See `.env.example`.

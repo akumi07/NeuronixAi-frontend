@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi } from '../api/authApi'
 import { ApiError, apiRequest, apiUpload, type HttpMethod } from '../api/httpClient'
-import { readTokenExpiryMs } from '../api/jwtExpiry'
+import { readTokenEmail } from '../api/jwtExpiry'
+import { SessionTokens } from './sessionTokens'
 import { clearHandoffDraft } from '../../../lib/handoffDraft'
 import { clearHeldExecution } from '../../../lib/executionHandoff'
 import { clearSelectedDocuments } from '../../../lib/documentSelection'
@@ -11,16 +12,21 @@ import { clearAllAvailability } from '../../../api/availability'
 const clearPrivateMemory = () => { clearHandoffDraft(); clearHeldExecution(); clearSelectedDocuments(); clearAllAvailability() }
 
 /**
- * Session state lives in memory only: the backend issues a 24h bearer JWT with no refresh endpoint,
- * and we deliberately do not persist it to localStorage/sessionStorage. A full page reload therefore
- * signs the user out (documented trade-off; see docs/AUTHENTICATION.md).
+ * The access token (15 minutes) lives in memory only. The refresh token is in an HttpOnly cookie that this code cannot
+ * read, and brings the session back after a page reload.
  *
- * The password-reset credential is held separately and never placed in a URL.
+ * SESSION_HINT only remembers that a session may exist, so visitors who never signed in don't trigger a refresh call.
  */
-interface Session {
-  token: string
-  email: string
+const SESSION_HINT = 'neuronix.hasSession'
+
+const hint = {
+  get: () => { try { return localStorage.getItem(SESSION_HINT) === '1' } catch { return false } },
+  set: (on: boolean) => {
+    try { if (on) localStorage.setItem(SESSION_HINT, '1'); else localStorage.removeItem(SESSION_HINT) } catch { /* storage blocked */ }
+  },
 }
+
+type Status = 'restoring' | 'signedIn' | 'signedOut'
 
 export type AuthedRequest = <T>(
   method: HttpMethod,
@@ -37,10 +43,12 @@ export type AuthedUpload = <T>(path: string, form: FormData, options?: { signal?
 interface AuthContextValue {
   /** Multipart upload with progress; same session handling as authedRequest. */
   authedUpload: AuthedUpload
-  /** Sends a request with the in-memory bearer token. A 401 signs the user out only if the token is truly rejected. */
+  /** Sends a request with the access token, renewing it when needed. Signs the user out if it cannot be renewed. */
   authedRequest: AuthedRequest
   email: string | null
   isAuthenticated: boolean
+  /** True for a moment after a page load, while the session is being restored. */
+  isRestoring: boolean
   /** True when the last sign-out was caused by token expiry. */
   sessionExpired: boolean
   login: (email: string, password: string) => Promise<void>
@@ -52,109 +60,90 @@ interface AuthContextValue {
   clearSessionExpired: () => void
 }
 
-const SESSION_PROBE_PATH = '/api/v1/users/me'
-
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
+  const [status, setStatus] = useState<Status>(() => (hint.get() ? 'restoring' : 'signedOut'))
+  const [email, setEmail] = useState<string | null>(null)
   const [sessionExpired, setSessionExpired] = useState(false)
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { accessToken } = await authApi.login(email, password)
-    setSessionExpired(false)
-    setSession({ token: accessToken, email })
+  const signOutLocally = useCallback((expired: boolean) => {
+    hint.set(false)
+    setEmail(null)
+    setStatus('signedOut')
+    setSessionExpired(expired)
+    clearPrivateMemory()
   }, [])
 
-  const register = useCallback(async (email: string, password: string): Promise<RegisterOutcome> => {
-    const res = await authApi.register(email, password)
+  const [tokens] = useState(() => new SessionTokens(authApi.refresh, () => signOutLocally(true)))
+
+  const startSession = useCallback((address: string, accessToken: string) => {
+    tokens.set(accessToken)
+    hint.set(true)
+    setEmail(address)
+    setSessionExpired(false)
+    setStatus('signedIn')
+  }, [tokens])
+
+  useEffect(() => {
+    if (status !== 'restoring') return
+    let active = true
+    tokens.renew().then(
+      (token) => { if (active) startSession(readTokenEmail(token) ?? '', token) },
+      (e: unknown) => {
+        if (!active) return
+        if (e instanceof ApiError && e.kind === 'http' && e.status === 401) hint.set(false)
+        setStatus('signedOut')
+      },
+    )
+    return () => { active = false }
+  }, [status, tokens, startSession])
+
+  const login = useCallback(async (address: string, password: string) => {
+    const { accessToken } = await authApi.login(address, password)
+    startSession(address, accessToken)
+  }, [startSession])
+
+  const register = useCallback(async (address: string, password: string): Promise<RegisterOutcome> => {
+    const res = await authApi.register(address, password)
     if ('accessToken' in res) {
-      setSessionExpired(false)
-      setSession({ token: res.accessToken, email })
+      startSession(address, res.accessToken)
       return { kind: 'signedIn' }
     }
     return { kind: 'pendingVerification', maskedEmail: res.maskedEmail, resendAvailableInSeconds: res.resendAvailableInSeconds }
-  }, [])
-
-  const startSession = useCallback((email: string, accessToken: string) => {
-    setSessionExpired(false)
-    setSession({ token: accessToken, email })
-  }, [])
+  }, [startSession])
 
   const logout = useCallback(async () => {
-    const current = session
-    setSession(null) // always sign out locally, even if the network call fails
-    setSessionExpired(false)
-    clearPrivateMemory()
-    if (current) {
+    const token = tokens.current
+    tokens.set(null) // always sign out locally, even if the network call fails
+    signOutLocally(false)
+    if (token) {
       try {
-        await authApi.logout(current.token)
+        await authApi.logout(token)
       } catch {
-        /* best effort: the token expires on its own */
+        /* best effort: the tokens expire on their own */
       }
     }
-  }, [session])
-
-  /**
-   * A 401 does not always mean the session ended: with Spring Security's secured /error dispatch, ordinary
-   * server-side failures (e.g. a rejected or oversized upload, a storage error, a missing route) can surface as 401. So on a 401
-   * we ask the backend whether the token is still accepted (GET /users/me) and only sign out if it is not.
-   */
-  const guarded = useCallback(
-    async <T,>(run: (token: string) => Promise<T>): Promise<T> => {
-      if (!session) throw new ApiError('http', 401)
-      const is401 = (e: unknown) => e instanceof ApiError && e.kind === 'http' && e.status === 401
-      const endSession = () => { setSession(null); clearPrivateMemory(); setSessionExpired(true) }
-      try {
-        return await run(session.token)
-      } catch (e) {
-        if (!is401(e)) throw e
-        if (e instanceof ApiError && e.sessionValid) throw e
-        try {
-          await apiRequest('GET', SESSION_PROBE_PATH, { bearer: session.token })
-        } catch (probeError) {
-          if (is401(probeError)) { endSession(); throw e }
-          throw new ApiError('network') // couldn't verify the session; don't sign out on a guess
-        }
-        // The token is still valid, so this 401 did not come from the session (Spring masks server errors and missing routes as 401).
-        throw new ApiError('http', 401, { code: (e as ApiError).code, sessionValid: true })
-      }
-    },
-    [session],
-  )
+  }, [tokens, signOutLocally])
 
   const authedRequest = useCallback<AuthedRequest>(
-    (method, path, options) => guarded((token) => apiRequest(method, path, { ...options, bearer: token })),
-    [guarded],
+    (method, path, options) => tokens.run((token) => apiRequest(method, path, { ...options, bearer: token })),
+    [tokens],
   )
-  // The probe itself must not recurse: a 401 on /users/me means the session is really invalid.
   const authedUpload = useCallback<AuthedUpload>(
-    (path, form, options) => guarded((token) => apiUpload(path, form, { ...options, bearer: token })),
-    [guarded],
+    (path, form, options) => tokens.run((token) => apiUpload(path, form, { ...options, bearer: token })),
+    [tokens],
   )
 
   const clearSessionExpired = useCallback(() => setSessionExpired(false), [])
-
-  // Sign out when the token's own expiry passes so the UI never pretends to be signed in.
-  useEffect(() => {
-    if (!session) return
-    const expiresAt = readTokenExpiryMs(session.token)
-    if (!expiresAt) return
-    const delay = Math.min(Math.max(expiresAt - Date.now(), 0), 2 ** 31 - 1)
-    const id = window.setTimeout(() => {
-      setSession(null)
-        clearPrivateMemory()
-      setSessionExpired(true)
-    }, delay)
-    return () => window.clearTimeout(id)
-  }, [session])
 
   const value = useMemo<AuthContextValue>(
     () => ({
       authedRequest,
       authedUpload,
-      email: session?.email ?? null,
-      isAuthenticated: session !== null,
+      email,
+      isAuthenticated: status === 'signedIn',
+      isRestoring: status === 'restoring',
       sessionExpired,
       login,
       register,
@@ -162,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       clearSessionExpired,
     }),
-    [authedRequest, authedUpload, session, sessionExpired, login, register, startSession, logout, clearSessionExpired],
+    [authedRequest, authedUpload, email, status, sessionExpired, login, register, startSession, logout, clearSessionExpired],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -29,12 +29,13 @@ export const ENDPOINTS = {
     login: ep('POST', 'public', 'implemented', () => `${V1}/auth/login`),
     register: ep('POST', 'public', 'implemented', () => `${V1}/auth/register`),
     logout: ep('POST', 'bearer', 'implemented', () => `${V1}/auth/logout`),
-    changePassword: ep('POST', 'bearer', 'implemented', () => `${V1}/auth/new-password`),
-    verifyEmailOtp: ep('POST', 'public', 'proposed', () => `${V1}/auth/verify-email-otp`, { feature: 'registerOtp' }),
-    resendOtp: ep('POST', 'public', 'proposed', () => `${V1}/auth/resend-otp`, { feature: 'registerOtp' }),
-    forgotRequest: ep('POST', 'public', 'proposed', () => `${V1}/auth/forgot-password/request`, { feature: 'passwordResetOtp' }),
-    forgotVerifyOtp: ep('POST', 'public', 'proposed', () => `${V1}/auth/forgot-password/verify-otp`, { feature: 'passwordResetOtp' }),
-    forgotReset: ep('POST', 'public', 'proposed', () => `${V1}/auth/forgot-password/reset`, { feature: 'passwordResetOtp' }),
+    refresh: ep('POST', 'public', 'implemented', () => `${V1}/auth/refresh`),
+    changePassword: ep('POST', 'bearer', 'implemented', () => `${V1}/auth/change-password`),
+    verifyEmailOtp: ep('POST', 'public', 'implemented', () => `${V1}/auth/verify-email-otp`),
+    resendOtp: ep('POST', 'public', 'implemented', () => `${V1}/auth/resend-otp`),
+    forgotRequest: ep('POST', 'public', 'implemented', () => `${V1}/auth/forgot-password/request`),
+    forgotVerifyOtp: ep('POST', 'public', 'implemented', () => `${V1}/auth/forgot-password/verify-otp`),
+    forgotReset: ep('POST', 'public', 'implemented', () => `${V1}/auth/forgot-password/reset`),
   },
   users: {
     me: ep('GET', 'bearer', 'implemented', () => `${V1}/users/me`),
@@ -42,7 +43,7 @@ export const ENDPOINTS = {
   conversations: {
     list: ep('GET', 'bearer', 'implemented', () => `${V1}/conversations`),
     messages: ep<number>('GET', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}/messages`),
-    remove: ep<number>('DELETE', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}/deleteConversation`),
+    remove: ep<number>('DELETE', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}`),
     executions: ep<number>('GET', 'bearer', 'proposed', (id) => `${V1}/conversations/${id}/executions`, { feature: 'executions' }),
   },
   chat: {
