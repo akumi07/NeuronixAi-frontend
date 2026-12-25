@@ -24,6 +24,11 @@ Every endpoint is registered once with a status:
 | GET | `/api/v1/documents?page=0&size=100` | `[document]`, newest first, with the header `X-Has-More` |
 | POST | `/api/v1/documents/{id}/process` | 202 with the document. 409 `DOCUMENT_BEING_PROCESSED` or `DOCUMENT_ALREADY_PROCESSED` |
 | DELETE | `/api/v1/documents/{id}` | 204 |
+| GET | `/api/v1/notifications?page=0&size=20` | `[{id,type,subjectId,subjectName,createdAt,read}]`, newest first, with the header `X-Has-More` |
+| GET | `/api/v1/notifications/unread-count` | `{unread}` |
+| POST | `/api/v1/notifications/read?upToId=` | 204. Marks this one and older ones as read |
+| GET, PUT | `/api/v1/notifications/preferences` | `{DOCUMENT_READY,DOCUMENT_FAILED,TASK_DONE}`, each true or false |
+| GET | `/api/v1/notifications/stream` | Server-Sent Events: `connected`, then `notification` with one notification |
 | GET | `/actuator/health` | → `{status}` |
 
 The legacy `forget-password` → `new-password` reset (which hands out a normal access token) is **no longer used** by the UI.

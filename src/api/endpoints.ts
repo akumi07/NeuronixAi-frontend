@@ -7,7 +7,7 @@ import type { FeatureKey } from './availability'
  *   internal-test  : exists but is a development test route; never used in production builds
  */
 export type ContractStatus = 'implemented' | 'proposed' | 'internal-test'
-export type HttpMethod = 'GET' | 'POST' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 export interface Endpoint<P = void> {
   readonly method: HttpMethod
@@ -63,6 +63,14 @@ export const ENDPOINTS = {
   /** Backend development test route. Used only when ENABLE_RAG_TEST_ENDPOINTS is on (dev builds). */
   ragTest: {
     ask: ep<string>('GET', 'bearer', 'internal-test', (id) => `${V1}/rag/test/documents/${enc(id)}/ask`, { timeoutMs: 90_000 }),
+  },
+  notifications: {
+    list: ep('GET', 'bearer', 'implemented', () => `${V1}/notifications`),
+    unreadCount: ep('GET', 'bearer', 'implemented', () => `${V1}/notifications/unread-count`),
+    read: ep('POST', 'bearer', 'implemented', () => `${V1}/notifications/read`),
+    preferences: ep('GET', 'bearer', 'implemented', () => `${V1}/notifications/preferences`),
+    changePreferences: ep('PUT', 'bearer', 'implemented', () => `${V1}/notifications/preferences`),
+    stream: ep('GET', 'bearer', 'implemented', () => `${V1}/notifications/stream`),
   },
   system: {
     health: ep('GET', 'public', 'implemented', () => '/actuator/health', { timeoutMs: 8000 }),

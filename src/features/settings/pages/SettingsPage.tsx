@@ -2,11 +2,12 @@ import { useAuth } from '../../auth/context/AuthContext'
 import { AppShell } from '../../dashboard/components/AppShell'
 import { AccountSection } from '../components/AccountSection'
 import { ConnectionsSection } from '../components/ConnectionsSection'
+import { NotificationsSection } from '../components/NotificationsSection'
 import { PreferencesSection } from '../components/PreferencesSection'
 import { ProfileSection } from '../components/ProfileSection'
 import { SecuritySection } from '../components/SecuritySection'
 
-const NAV = [['profile', 'Profile'], ['security', 'Password'], ['preferences', 'Interface'], ['connections', 'Connections'], ['account', 'Account']] as const
+const NAV = [['profile', 'Profile'], ['security', 'Password'], ['notifications', 'Notifications'], ['preferences', 'Interface'], ['connections', 'Connections'], ['account', 'Account']] as const
 
 /** Rendered with `key={email}` so form and profile state reset on account change. */
 export default function SettingsPage({ email }: { email: string }) {
@@ -25,6 +26,7 @@ export default function SettingsPage({ email }: { email: string }) {
       <div className="space-y-6">
         <ProfileSection />
         <SecuritySection />
+        <NotificationsSection />
         <PreferencesSection />
         <ConnectionsSection />
         <AccountSection />

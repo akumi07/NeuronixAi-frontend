@@ -1,6 +1,7 @@
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../../../api/config'
 import { devLog } from '../../../api/devLog'
 import { ApiError } from '../../../api/errors'
+import { createEventParser, type StreamEvent } from '../../../lib/eventStream'
 
 export { ApiError }
 export type { ApiErrorKind } from '../../../api/errors'
@@ -23,7 +24,7 @@ interface RequestOptions {
   query?: Record<string, string | number | undefined>
 }
 
-export type HttpMethod = 'GET' | 'POST' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 /** The only paths that use the refresh cookie. */
 const COOKIE_PATH = '/api/v1/auth/'
@@ -155,4 +156,35 @@ export function apiUpload<T>(path: string, form: FormData, { bearer, timeoutMs =
     }
     xhr.send(form)
   })
+}
+
+/**
+ * Reads Server-Sent Events until the server ends the stream. Uses fetch, because the browser's EventSource cannot send
+ * the Authorization header.
+ */
+export async function apiStream(path: string, bearer: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch(buildUrl(path), {
+      headers: { Accept: 'text/event-stream', Authorization: `Bearer ${bearer}` },
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal,
+    })
+  } catch {
+    throw new ApiError(signal.aborted ? 'aborted' : 'network')
+  }
+  if (!res.ok || !res.body) throw new ApiError('http', res.status, { code: await readErrorCode(res) })
+  const parse = createEventParser(onEvent)
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return
+      parse(value)
+    }
+  } catch {
+    throw new ApiError(signal.aborted ? 'aborted' : 'network')
+  }
 }

@@ -16,10 +16,12 @@ import LandingPage from './features/landing/pages/LandingPage'
 import RegisterVerifyPage from './features/auth/pages/RegisterVerifyPage'
 import ForgotVerifyPage from './features/auth/pages/ForgotVerifyPage'
 import ComingSoonPage from './pages/ComingSoonPage'
+import { NotificationsProvider } from './features/notifications/NotificationsContext'
 import DashboardRoute from './features/dashboard/pages/DashboardRoute'
 
 export default function App() {
   return (
+    <NotificationsProvider>
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated>} />
@@ -38,5 +40,6 @@ export default function App() {
       <Route path="/app/agents/:agentId" element={<RequireAuth><AgentsRoute><AgentDetailPage /></AgentsRoute></RequireAuth>} />
       <Route path="*" element={<ComingSoonPage title="This page" />} />
     </Routes>
+    </NotificationsProvider>
   )
 }
