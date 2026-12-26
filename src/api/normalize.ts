@@ -79,8 +79,27 @@ const CODE_COPY: Record<string, { title: string; message: string }> = {
   DOCUMENT_ALREADY_PROCESSED: { title: 'Already processed', message: 'This document has already been processed.' },
   DOCUMENT_BEING_PROCESSED: { title: 'Already in progress', message: 'This document is already being processed. We’ll tell you when it is ready.' },
   DOCUMENT_LIMIT_REACHED: { title: 'Document limit reached', message: 'Delete a document you no longer need, then try again.' },
+  CONVERSATION_BUSY: { title: 'Still answering', message: 'The last message in this chat is still being answered. Wait for it, or stop it.' },
+  TOO_MANY_RUNNING_TASKS: { title: 'Three tasks are running', message: 'Wait until one of them is finished, then send this again.' },
+  DOCUMENTS_NOT_READY: { title: 'Your documents aren’t ready', message: 'None of the attached documents can be searched yet. Wait until one is ready, or remove them.' },
+  DOCUMENTS_UNAVAILABLE: { title: 'Can’t read your documents', message: 'Searching your documents didn’t work. Please try again in a moment.' },
+  AI_UNAVAILABLE: { title: 'The AI service isn’t available', message: 'Your message was not sent. Please try again in a few minutes.' },
+  AGENTS_TURNED_OFF: { title: 'Agents are turned off', message: 'This server only offers simple chat. Choose “Auto” and remove attachments.' },
+  TURN_TIMEOUT: { title: 'That took too long', message: 'The agents didn’t finish in time. Try a smaller task.' },
+  DAILY_LIMIT_REACHED: { title: 'Daily limit reached', message: 'You have used all your AI tokens for today.' },
+  KNOWLEDGE_BASE_NOT_FOUND: { title: 'Knowledge base not found', message: 'That knowledge base no longer exists.' },
+  KNOWLEDGE_BASE_NAME_TAKEN: { title: 'Name already used', message: 'You already have a knowledge base with this name.' },
+  KNOWLEDGE_BASE_LIMIT_REACHED: { title: 'Limit reached', message: 'Delete a knowledge base you no longer need, then try again.' },
+  FILE_TOO_LARGE: { title: 'File too large', message: 'This file is bigger than the server accepts.' },
+  STORAGE_UNAVAILABLE: { title: 'File storage isn’t available', message: 'Please try again in a few minutes.' },
   EXECUTION_NOT_FOUND: { title: 'Execution not found', message: 'That execution no longer exists or isn’t available to you.' },
   CONVERSATION_NOT_FOUND: { title: 'Conversation not found', message: 'That conversation no longer exists or isn’t available to you.' },
+}
+
+/** 40 seconds, 5 minutes, 3 hours. Rounded up, so that trying again then works. */
+export function waitingTime(seconds: number): string {
+  const [n, unit] = seconds < 90 ? [seconds, 'second'] : seconds < 5400 ? [Math.ceil(seconds / 60), 'minute'] : [Math.ceil(seconds / 3600), 'hour']
+  return `${n} ${unit}${n === 1 ? '' : 's'}`
 }
 
 /** Safe, user-facing description. Server prose, stack traces, SQL or provider details are never included. */
@@ -92,7 +111,7 @@ export function normalizeError(error: unknown, opts: CategorizeOptions = {}): No
   let title = base.title
   const coded = api?.code && category !== 'unavailable' ? CODE_COPY[api.code] : undefined
   if (coded) { title = coded.title; message = coded.message }
-  if (category === 'rate_limited' && api?.retryAfterSeconds) message = `Please wait ${api.retryAfterSeconds} seconds and try again.`
+  if (category === 'rate_limited' && api?.retryAfterSeconds) message = `${coded ? `${coded.message} ` : ''}Try again in ${waitingTime(api.retryAfterSeconds)}.`
   return { category, code: api?.code, title, message, retryAfterSeconds: api?.retryAfterSeconds }
 }
 

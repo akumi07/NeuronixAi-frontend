@@ -7,7 +7,7 @@ import type { FeatureKey } from './availability'
  *   internal-test  : exists but is a development test route; never used in production builds
  */
 export type ContractStatus = 'implemented' | 'proposed' | 'internal-test'
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface Endpoint<P = void> {
   readonly method: HttpMethod
@@ -44,15 +44,22 @@ export const ENDPOINTS = {
     list: ep('GET', 'bearer', 'implemented', () => `${V1}/conversations`),
     messages: ep<number>('GET', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}/messages`),
     remove: ep<number>('DELETE', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}`),
+    rename: ep<number>('PATCH', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}`),
+    attachments: ep<number>('GET', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}/attachments`),
+    stop: ep<number>('POST', 'bearer', 'implemented', (id) => `${V1}/conversations/${id}/stop`),
     executions: ep<number>('GET', 'bearer', 'proposed', (id) => `${V1}/conversations/${id}/executions`, { feature: 'executions' }),
   },
   chat: {
+    stream: ep('POST', 'bearer', 'implemented', () => `${V1}/chat/stream`),
     send: ep('POST', 'bearer', 'implemented', () => `${V1}/chat`, { timeoutMs: 90_000 }),
   },
   orchestrations: {
     start: ep('POST', 'bearer', 'proposed', () => `${V1}/orchestrations`, { feature: 'orchestration', timeoutMs: 30_000 }),
     get: ep<string>('GET', 'bearer', 'proposed', (id) => `${V1}/orchestrations/${enc(id)}`, { feature: 'orchestration' }),
     cancel: ep<string>('POST', 'bearer', 'proposed', (id) => `${V1}/orchestrations/${enc(id)}/cancel`, { feature: 'orchestration' }),
+  },
+  knowledgeBases: {
+    list: ep('GET', 'bearer', 'implemented', () => `${V1}/knowledge-bases`),
   },
   documents: {
     upload: ep('POST', 'bearer', 'implemented', () => `${V1}/documents`, { timeoutMs: 60_000 }),

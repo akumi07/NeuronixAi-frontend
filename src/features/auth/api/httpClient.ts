@@ -24,7 +24,7 @@ interface RequestOptions {
   query?: Record<string, string | number | undefined>
 }
 
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /** The only paths that use the refresh cookie. */
 const COOKIE_PATH = '/api/v1/auth/'
@@ -56,7 +56,7 @@ async function readErrorCode(res: Response): Promise<string | undefined> {
 
 const parseRetryAfter = (res: Response): number | undefined => {
   const n = Number(res.headers.get('Retry-After'))
-  return Number.isFinite(n) && n > 0 && n < 3600 ? Math.ceil(n) : undefined
+  return Number.isFinite(n) && n > 0 ? Math.ceil(n) : undefined
 }
 
 const sleep = (ms: number, signal?: AbortSignal) =>
@@ -160,13 +160,15 @@ export function apiUpload<T>(path: string, form: FormData, { bearer, timeoutMs =
 
 /**
  * Reads Server-Sent Events until the server ends the stream. Uses fetch, because the browser's EventSource cannot send
- * the Authorization header.
+ * the Authorization header. With a body, the request is a POST.
  */
-export async function apiStream(path: string, bearer: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal): Promise<void> {
+export async function apiStream(path: string, bearer: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal, body?: unknown): Promise<void> {
   let res: Response
   try {
     res = await fetch(buildUrl(path), {
-      headers: { Accept: 'text/event-stream', Authorization: `Bearer ${bearer}` },
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { Accept: 'text/event-stream', Authorization: `Bearer ${bearer}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'omit',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
@@ -175,7 +177,7 @@ export async function apiStream(path: string, bearer: string, onEvent: (e: Strea
   } catch {
     throw new ApiError(signal.aborted ? 'aborted' : 'network')
   }
-  if (!res.ok || !res.body) throw new ApiError('http', res.status, { code: await readErrorCode(res) })
+  if (!res.ok || !res.body) throw new ApiError('http', res.status, { code: await readErrorCode(res), retryAfterSeconds: parseRetryAfter(res) })
   const parse = createEventParser(onEvent)
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   try {

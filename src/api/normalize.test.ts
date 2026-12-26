@@ -46,6 +46,8 @@ describe('transport errors and safety', () => {
   })
   it('treats non-API errors as server errors', () => expect(categorize(new Error('boom'))).toBe('server'))
   it('uses the Retry-After value for 429', () => expect(normalizeError(http(429, { retryAfterSeconds: 12 })).message).toContain('12 seconds'))
+  it('says how long to wait after the daily limit', () =>
+    expect(normalizeError(http(429, { code: 'DAILY_LIMIT_REACHED', retryAfterSeconds: 7201 })).message).toContain('Try again in 3 hours'))
   it('never leaks server prose or internals', () => {
     const n = normalizeError(http(500))
     expect(JSON.stringify(n)).not.toMatch(/exception|sql|stack|java\./i)
