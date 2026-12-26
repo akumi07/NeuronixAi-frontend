@@ -28,6 +28,7 @@ export const ENDPOINTS = {
   },
   users: {
     me: ep('GET', 'bearer', () => `${V1}/users/me`),
+    deleteData: ep('DELETE', 'bearer', () => `${V1}/users/me/data`),
   },
   conversations: {
     list: ep('GET', 'bearer', () => `${V1}/conversations`),
@@ -55,6 +56,7 @@ export const ENDPOINTS = {
     remove: ep<number>('DELETE', 'bearer', (id) => `${V1}/documents/${id}`),
     process: ep<number>('POST', 'bearer', (id) => `${V1}/documents/${id}/process`),
   },
+  usage: ep('GET', 'bearer', () => `${V1}/usage`),
   notifications: {
     list: ep('GET', 'bearer', () => `${V1}/notifications`),
     unreadCount: ep('GET', 'bearer', () => `${V1}/notifications/unread-count`),

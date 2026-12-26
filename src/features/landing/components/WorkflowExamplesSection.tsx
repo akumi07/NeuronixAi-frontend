@@ -10,8 +10,7 @@ export function WorkflowExamplesSection() {
         <p className="text-xs font-bold tracking-[0.16em] text-violet">WORKFLOW EXAMPLES</p>
         <h2 className="mt-3 text-4xl font-extrabold sm:text-5xl">Different Tasks. The Right Intelligence.</h2>
         <p className="mt-4 text-muted">
-          Illustrative workflows showing how different requests can involve different capabilities. These are
-          examples, not recorded executions.
+          Small questions go to one agent. Bigger tasks go through several.
         </p>
       </Reveal>
 
@@ -28,7 +27,7 @@ export function WorkflowExamplesSection() {
                 <p className="font-medium leading-snug">“{w.request}”</p>
               </div>
 
-              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Illustrative workflow</p>
+              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Who works on it</p>
               <ol className="mt-3 flex flex-wrap items-center gap-2">
                 {w.steps.map((id) => {
                   const a = AGENT_BY_ID[id]

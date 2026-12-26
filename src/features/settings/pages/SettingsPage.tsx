@@ -1,11 +1,12 @@
 import { Page } from '../../../components/Page'
 import { AccountSection } from '../components/AccountSection'
+import { DeleteDataSection } from '../components/DeleteDataSection'
 import { NotificationsSection } from '../components/NotificationsSection'
 import { PreferencesSection } from '../components/PreferencesSection'
 import { ProfileSection } from '../components/ProfileSection'
 import { SecuritySection } from '../components/SecuritySection'
 
-const NAV = [['profile', 'Profile'], ['security', 'Password'], ['notifications', 'Notifications'], ['preferences', 'Appearance'], ['account', 'Account']] as const
+const NAV = [['profile', 'Profile'], ['security', 'Password'], ['notifications', 'Notifications'], ['preferences', 'Appearance'], ['account', 'Sign out'], ['data', 'Your data']] as const
 
 export default function SettingsPage() {
   return (
@@ -21,6 +22,7 @@ export default function SettingsPage() {
         <NotificationsSection />
         <PreferencesSection />
         <AccountSection />
+        <DeleteDataSection />
       </div>
     </Page>
   )

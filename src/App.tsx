@@ -17,6 +17,7 @@ const KnowledgePage = lazy(() => import('./features/knowledge/pages/KnowledgePag
 const SettingsPage = lazy(() => import('./features/settings/pages/SettingsPage'))
 const RegisterVerifyPage = lazy(() => import('./features/auth/pages/RegisterVerifyPage'))
 const ForgotVerifyPage = lazy(() => import('./features/auth/pages/ForgotVerifyPage'))
+const UsagePage = lazy(() => import('./features/usage/UsagePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
         <Route index element={<Navigate to="chat" replace />} />
         <Route path="chat/:conversationId?" element={<ChatPage />} />
         <Route path="knowledge" element={<KnowledgePage />} />
+        <Route path="usage" element={<UsagePage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

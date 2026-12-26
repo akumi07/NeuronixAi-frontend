@@ -11,16 +11,15 @@ export function AgentCapabilitiesSection() {
             <h2 className="mt-3 text-4xl font-extrabold sm:text-5xl">Specialists for Every Kind of Work.</h2>
           </div>
           <p className="text-muted lg:pb-2">
-            Each agent has a distinct responsibility. NeuronixAI is designed to coordinate the capabilities needed for
-            your goal.
+            Each agent is good at one thing. For bigger tasks, they hand their work to each other.
           </p>
         </Reveal>
 
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {AGENTS.map((a, i) => {
             const Icon = a.icon
             return (
-              <li key={a.id} className={i % 3 === 1 ? 'lg:translate-y-6' : ''}>
+              <li key={a.id} className={`lg:col-span-2 ${i === 3 ? 'lg:col-start-2' : ''}`}>
                 <Reveal delay={(i % 3) * 0.07}>
                   <article className="group relative flex h-full min-h-[200px] flex-col overflow-hidden rounded-3xl border border-line bg-canvas p-6 transition duration-300 hover:-translate-y-1 hover:bg-surface hover:shadow-lift">
                     <span

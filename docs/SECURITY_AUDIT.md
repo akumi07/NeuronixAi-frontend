@@ -1,5 +1,7 @@
 # Frontend security and quality review (self-review, not a penetration test)
 
+> From before December 2026. The screens, the backend gaps and the session handling have changed since. For the current state see `API_CONTRACT.md` and `AUTHENTICATION.md`.
+
 Scope: all implemented screens (landing, auth, dashboard, workspace, agents, tasks, conversations, knowledge, settings) and the backend
 code in `akumi07/NeuronixAI` read for contracts. **No penetration test or third-party audit has been performed.** Findings come from code review,
 automated scans (grep, `npm audit`), unit tests, and scripted browser runs against a local mock server that follows the verified contract (not the real backend).
