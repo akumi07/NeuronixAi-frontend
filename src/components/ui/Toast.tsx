@@ -42,7 +42,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <ul role="status" aria-label="Messages" className="pointer-events-none fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)] space-y-2">{list}</ul>
+      <div role="status" aria-label="News" className="pointer-events-none fixed bottom-4 right-4 z-[60] w-80 max-w-[calc(100vw-2rem)]">
+        {list.length > 0 && <ul className="space-y-2">{list}</ul>}
+      </div>
     </ToastContext.Provider>
   )
 }

@@ -19,6 +19,7 @@
   --color-success: #14704d;
   --color-warning: #7a5410;
   --color-info: #1f5bb8;
+  --color-syntax-keyword: #6b3fd6;
   --color-canvas: #f7f8ff;
   --color-surface: #ffffff;
   --color-ink: #20213a;
@@ -41,6 +42,7 @@
   --color-success: #7ee7bf;
   --color-warning: #ffd591;
   --color-info: #a3c9ff;
+  --color-syntax-keyword: #c3b0ff;
   --color-canvas: #0f1020;
   --color-surface: #191b30;
   --color-ink: #eceefb;
@@ -54,7 +56,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
-:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 3px; border-radius: 6px; }
+@layer base { :focus-visible { outline: 2px solid var(--color-violet); outline-offset: 2px; } }
 
 /* Faint dot grid used behind the hero */
 .dot-grid {
@@ -76,3 +78,23 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 [data-motion='reduce'] { scroll-behavior: auto; }
 [data-motion='reduce'] .flow-line { animation: none; }
 [data-motion='reduce'] *, [data-motion='reduce'] *::before, [data-motion='reduce'] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+
+/* Text of an answer */
+.answer :is(ul, ol) { padding-left: 1.4rem; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer li + li { margin-top: 0.25rem; }
+.answer ul.contains-task-list { list-style: none; padding-left: 0; }
+.answer blockquote { border-left: 3px solid var(--color-line); padding-left: 1rem; color: var(--color-muted); }
+.answer hr { border-color: var(--color-line); }
+.answer :not(pre) > code { border-radius: 0.35rem; background: var(--color-line); padding: 0.1rem 0.35rem; font-size: 0.86em; }
+.answer table { width: 100%; font-size: 0.9rem; border-collapse: collapse; }
+.answer :is(th, td) { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--color-line); }
+.answer tr:last-child td { border-bottom: 0; }
+
+/* Colours of code, from the theme so they fit both light and dark */
+.hljs-comment, .hljs-quote { color: var(--color-muted); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type, .hljs-name { color: var(--color-syntax-keyword); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: var(--color-success); }
+.hljs-number, .hljs-symbol, .hljs-meta, .hljs-deletion, .hljs-built_in { color: var(--color-danger); }
+.hljs-title, .hljs-section, .hljs-attr, .hljs-variable { color: var(--color-info); }
