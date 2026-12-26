@@ -17,6 +17,12 @@ The agents need `AI_ORCHESTRATOR_ENABLED=true` in the backend and a running ai-s
 Configuration (non-secret only) is described in `.env.example`.
 Docs: `docs/API_CONTRACT.md`, `docs/AUTHENTICATION.md`, `docs/VOICE.md`, `docs/SECURITY_HEADERS.md`, and the older `docs/SECURITY_AUDIT.md`.
 
+## Deployment
+
+Vercel builds this repository and reads `vercel.json`. Set `VITE_API_BASE_URL` to the address of the backend. All steps, also for the other services, are in [DEPLOYMENT.md](https://github.com/akumi07/NeuronixAI/blob/main/DEPLOYMENT.md) of the backend.
+
+To run everything on your computer in Docker, see "Run everything in Docker" in the Readme of the backend. The `Dockerfile` here is for that.
+
 ## End-to-end tests
 
 `npm run e2e` tests the app in Chrome against the real backend and ai-service, with a new database. OpenAI and S3 are replaced by small stand-ins, so it costs nothing and needs no keys. It is not part of CI, because it needs all three repositories.

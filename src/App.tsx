@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { RedirectIfAuthenticated, RequireAuth } from './features/auth/routes/RequireAuth'
 import { NotificationsProvider } from './features/notifications/NotificationsContext'
+import { WakeUpNotice } from './components/WakeUpNotice'
 import { PageLoading } from './components/ui/PageLoading'
 import { ToastProvider } from './components/ui/Toast'
 import LandingPage from './features/landing/pages/LandingPage'
@@ -43,6 +44,7 @@ export default function App() {
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </Suspense>
+    <WakeUpNotice />
     </NotificationsProvider>
     </ToastProvider>
   )
