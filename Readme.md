@@ -16,3 +16,14 @@ The agents need `AI_ORCHESTRATOR_ENABLED=true` in the backend and a running ai-s
 
 Configuration (non-secret only) is described in `.env.example`.
 Docs: `docs/API_CONTRACT.md`, `docs/AUTHENTICATION.md`, `docs/VOICE.md`, `docs/SECURITY_HEADERS.md`, and the older `docs/SECURITY_AUDIT.md`.
+
+## End-to-end tests
+
+`npm run e2e` tests the app in Chrome against the real backend and ai-service, with a new database. OpenAI and S3 are replaced by small stand-ins, so it costs nothing and needs no keys. It is not part of CI, because it needs all three repositories.
+
+1. Start Docker, and have Chrome installed.
+2. In the backend: `mvnw package -DskipTests`. In the ai-service: `uv sync`.
+3. Set `BACKEND_DIR` and `AI_SERVICE_DIR` to the folders of the two repositories, unless they are at `../../backend` and `../../ai-service`.
+4. `npm run e2e`
+
+It uses its own ports (`e2e/ports.mjs`), so your own backend can keep running. Logs and screenshots are in `test-results`.
