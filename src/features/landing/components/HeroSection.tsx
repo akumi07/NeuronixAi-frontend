@@ -24,8 +24,8 @@ export function HeroSection() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            From coding and planning to writing, research, analysis, and document intelligence, NeuronixAI brings the
-            right AI capabilities together around your goals.
+            Ask a question, attach your PDFs, or describe what you want to build. NeuronixAI picks the right agent, or
+            lets several of them work together.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <LandingButton href={ROUTES.register}>
@@ -35,7 +35,7 @@ export function HeroSection() {
           </div>
           <p className="mt-8 flex items-center gap-3 text-sm font-medium text-ink/70">
             <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-violet to-cyan" />
-            One workspace. Multiple specialized capabilities.
+            One chat. Five specialized agents.
           </p>
         </div>
 

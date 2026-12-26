@@ -31,7 +31,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: Props)
         <div className="relative flex flex-col items-center text-center">
           <AuthIllustration />
           <h2 className="mt-8 max-w-sm text-3xl font-extrabold">Your goals. The right agents.</h2>
-          <p className="mt-3 max-w-sm text-muted">One workspace for coding, planning, writing, research, analysis, and knowledge.</p>
+          <p className="mt-3 max-w-sm text-muted">One workspace for questions, documents, plans, code and research.</p>
         </div>
       </aside>
     </div>

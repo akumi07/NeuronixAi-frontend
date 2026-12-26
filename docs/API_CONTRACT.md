@@ -1,72 +1,33 @@
-# API contract (single source of truth: `src/api/endpoints.ts`)
+# API contract
 
-Spring Boot is the only API the browser talks to. It will front the future Python/LangGraph service; the browser never calls that service.
-Every endpoint is registered once with a status:
+The browser talks only to the Spring Boot backend, never to the ai-service. Every endpoint is registered once in `src/api/endpoints.ts`, and the shape of every answer is checked with the schemas in `src/api/contracts/`. All paths start with `/api/v1`.
 
-- **implemented**: exists in the Spring Boot source (verified by reading controllers/DTOs in `akumi07/NeuronixAI`).
-- **proposed**: contract defined by the frontend; **not implemented** in the backend. The UI is ready for it.
-- **internal-test**: backend development test route; used only when `VITE_ENABLE_RAG_TEST_ENDPOINTS=true` in a dev build.
-
-## Implemented (current backend)
-| Method | Path | Request → Response |
-|---|---|---|
-| POST | `/api/v1/auth/login` | `{email,password}` → `{accessToken}` |
-| POST | `/api/v1/auth/register` | `{email,password}` → `{accessToken}`, or a pending body when email verification is on (see below) |
-| POST | `/api/v1/auth/logout` | Bearer and/or refresh cookie → 204 |
-| POST | `/api/v1/auth/refresh` | refresh cookie → `{accessToken}` |
-| POST | `/api/v1/auth/change-password` | Bearer, `{currentPassword,newPassword}` → 204; all sessions end |
-| GET | `/api/v1/users/me` | → `{id,email,createdAt}` |
-| GET | `/api/v1/conversations` | → `[{id,title,createdAt,updatedAt}]` |
-| GET | `/api/v1/conversations/{id}/messages` | → `[{id,role,content,createdAt}]` |
-| DELETE | `/api/v1/conversations/{id}/deleteConversation` | → text |
-| POST | `/api/v1/chat` | `{conversationId?,message}` → `{conversationId,response}` |
-| POST | `/api/v1/documents` | multipart `file` → document `{id,fileName,fileType,fileSize,status,failureReason?,pageCount?,chunkCount,createdAt,updatedAt}`. The same file again returns the existing document |
-| GET | `/api/v1/documents?page=0&size=100` | `[document]`, newest first, with the header `X-Has-More` |
-| POST | `/api/v1/documents/{id}/process` | 202 with the document. 409 `DOCUMENT_BEING_PROCESSED` or `DOCUMENT_ALREADY_PROCESSED` |
-| DELETE | `/api/v1/documents/{id}` | 204 |
-| GET | `/api/v1/notifications?page=0&size=20` | `[{id,type,subjectId,subjectName,createdAt,read}]`, newest first, with the header `X-Has-More` |
-| GET | `/api/v1/notifications/unread-count` | `{unread}` |
-| POST | `/api/v1/notifications/read?upToId=` | 204. Marks this one and older ones as read |
-| GET, PUT | `/api/v1/notifications/preferences` | `{DOCUMENT_READY,DOCUMENT_FAILED,TASK_DONE}`, each true or false |
-| GET | `/api/v1/notifications/stream` | Server-Sent Events: `connected`, then `notification` with one notification |
-| GET | `/actuator/health` | → `{status}` |
-
-The legacy `forget-password` → `new-password` reset (which hands out a normal access token) is **no longer used** by the UI.
-
-## Proposed (not implemented; the UI handles "not available" for each)
-**Auth (OTP, 6 digits): implemented**
-- `POST /api/v1/auth/register` may answer `{status:"PENDING_VERIFICATION", maskedEmail?, resendAvailableInSeconds?, expiresInSeconds?}`. The UI then goes to `/register/verify` and creates no session.
-- `POST /api/v1/auth/verify-email-otp` `{email,otp}` → `{accessToken}` (signs in) or `{status:"VERIFIED"}` (user logs in).
-- `POST /api/v1/auth/resend-otp` `{email,purpose:"REGISTRATION"|"PASSWORD_RESET"}` → `{resendAvailableInSeconds?}`
-- `POST /api/v1/auth/forgot-password/request` `{email}` → generic 200 (must not reveal whether the account exists)
-- `POST /api/v1/auth/forgot-password/verify-otp` `{email,otp}` → `{resetToken, expiresInSeconds?}` (short-lived, single-use, purpose-specific; never an access JWT)
-- `POST /api/v1/auth/forgot-password/reset` `{resetToken,newPassword,confirmPassword}` → 200; the user is sent to `/login`
-- Error codes the UI understands: `OTP_INVALID`, `OTP_EXPIRED` (or 410), `OTP_ATTEMPTS_EXCEEDED`, `OTP_RESEND_TOO_SOON`, `RESET_TOKEN_INVALID`, `RESET_TOKEN_EXPIRED`, `PASSWORD_POLICY_VIOLATION`. Use 400/410/429 for these; a 401 *without* a code on these public routes is read as "route not implemented".
-- The backend must enforce OTP expiry, single use, attempt limits and resend cooldowns. The UI countdown is only a convenience.
-
-**Orchestration (automatic agent selection)**
-- `POST /api/v1/orchestrations` `{prompt, conversationId?, documentIds:[], executionMode:"AUTO"}` → `{executionId, conversationId, status, selectedAgents:[], message?}`
-- `GET /api/v1/orchestrations/{executionId}` → execution
-- `GET /api/v1/conversations/{id}/executions` → `[execution]`
-- `POST /api/v1/orchestrations/{executionId}/cancel`
-- `execution` = `{executionId, conversationId?, prompt?, status: QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED, selectedAgents:[{id,name?,capability?,role?}|string], steps:[{id,name?,agent?,status,startedAt?,finishedAt?,durationMs?,attempt?,dependsOn?,result?,error?:{code?,message?}}], result?, error?:{code?,message?}, createdAt?, updatedAt?, durationMs?, retryCount?}`
-- Error messages in `error.message` are displayed (truncated), so the backend must only send messages that are safe to show.
-- The UI shows agents, steps, durations and statuses only when the backend returns them. It never infers progress. While the orchestration route is missing, chat uses `/api/v1/chat`.
-
-## Error handling (`src/api/errors.ts`, `src/api/normalize.ts`)
-Every backend error has the body `{timestamp,status,error,message,path,fieldErrors?}`. `error` is a stable code. The client keeps only that code (matching `^[A-Z][A-Z0-9_]{2,63}$`) and discards prose.
-
-| Situation | Treated as |
+| Area | Endpoints |
 |---|---|
-| `code` = `ENDPOINT_NOT_IMPLEMENTED` / `ENDPOINT_NOT_FOUND`, or HTTP 501 | feature unavailable ("In development") |
-| 404 with a resource code (e.g. `DOCUMENT_NOT_FOUND`) | missing resource |
-| code-less 404, 405, or a 401 that the session probe proved is not a session problem, **on an endpoint registered as proposed** | feature unavailable |
-| the same responses on an implemented endpoint | missing resource / unsupported / server error (never "in development") |
-| 400/422 · 403 · 409 · 429 (+`Retry-After`) · 502/504 · 503 · other 5xx | validation · forbidden · conflict · rate limited · bad gateway · service unavailable · server |
-| network / timeout / malformed JSON | handled errors; the UI stays usable |
-| 401 on an authenticated call | renew the token and repeat once; sign out with a notice if the refresh token is rejected |
+| Sign in | see `AUTHENTICATION.md` |
+| User | `GET /users/me`, `DELETE /users/me/data` `{password}`, `GET /usage` |
+| Chat | `POST /chat/stream` `{conversationId?, message, agent?, attachments?: {knowledgeBaseIds, documentIds}}`, answers with events |
+| Chats | `GET /conversations?query=&page=&size=`, `PATCH` and `DELETE /conversations/{id}`, `GET /conversations/{id}/messages`, `GET /conversations/{id}/attachments`, `POST /conversations/{id}/stop` |
+| Documents | `GET` and `POST /documents` (`?knowledgeBaseId=`), `DELETE /documents/{id}`, `POST /documents/{id}/process` |
+| Knowledge bases | `GET` and `POST /knowledge-bases`, `PUT` and `DELETE /knowledge-bases/{id}`, `GET /knowledge-bases/{id}/documents`, `PUT` and `DELETE /knowledge-bases/{id}/documents/{documentId}` |
+| Notifications | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/read?upToId=`, `GET` and `PUT /notifications/preferences`, `GET /notifications/stream` (events) |
 
-Confirmed-unavailable features are remembered for the tab so unsupported requests aren't repeated; "Check again" (Settings → Connections, or the notice) clears them. Idempotent GETs are retried up to 3 times on network errors and 502/503/504; writes are never retried. Dev builds log only method, path (no query), status and code.
+Lists take `page` and `size`, and say with the header `X-Has-More` whether there is another page.
 
-## Configuration
-`src/api/config.ts`: `VITE_API_BASE_URL` (origin only, default same-origin), `VITE_DEV_API_TARGET` (dev proxy), `VITE_ENABLE_RAG_TEST_ENDPOINTS` (default on in dev, off in production). See `.env.example`.
+## Events of an answer
+
+| Event | Data |
+|---|---|
+| `start` | `{conversationId, questionId, answerId}` |
+| `route` | `{agent, routeReason}` |
+| `stage` | `{agent, status}`, when several agents work on one task |
+| `tool` | `{name, status}` |
+| `token` | `{text}` |
+| `done` | `{conversationId, response, message}`, where `message` is the saved answer with its citations and sources |
+| `error` | `{status, error, message}` |
+
+The browser may close the stream at any time; the answer is still finished and saved. `POST /conversations/{id}/stop` really stops it. Unknown events are ignored, so the backend can add new ones.
+
+## Errors
+
+Every error has the body `{timestamp, status, error, message, path, fieldErrors?}`. The app uses only the code in `error` and the status, and shows its own texts (`src/api/normalize.ts`). With 429, `Retry-After` says how long to wait. After a 401 the token is renewed and the request repeated once. Reading is repeated after a network error; writing never is.

@@ -9,8 +9,7 @@ export function CoreCapabilitiesSection() {
           <p className="text-xs font-bold tracking-[0.16em] text-violet">CORE CAPABILITIES</p>
           <h2 className="mt-3 text-4xl font-extrabold">Built around what you need to get done.</h2>
           <p className="mt-4 text-muted">
-            Capabilities are listed as the platform’s design goals; availability depends on what is implemented in your
-            workspace.
+            One chat for questions, documents, plans and code.
           </p>
         </Reveal>
 

@@ -7,6 +7,7 @@ const STAGE_H = 680
 const CARD_W = 200
 const CARD_H = 68
 const ROW_Y = [270, 360, 450]
+const ROW_Y_RIGHT = [315, 405]
 const RESULT = { x: 160, y: 590, w: 280, h: 64 }
 const ROUTER = { cx: 300, y: 165, w: 176, h: 50 }
 
@@ -23,7 +24,7 @@ interface Node {
 
 const NODES: Node[] = [
   ...LEFT.map((agent, row): Node => ({ agent, x: 0, y: ROW_Y[row], side: 'left', row })),
-  ...RIGHT.map((agent, row): Node => ({ agent, x: STAGE_W - CARD_W, y: ROW_Y[row], side: 'right', row })),
+  ...RIGHT.map((agent, row): Node => ({ agent, x: STAGE_W - CARD_W, y: ROW_Y_RIGHT[row], side: 'right', row })),
 ]
 
 function routerPath(n: Node) {
@@ -221,7 +222,7 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
           </button>
         ))}
       </div>
-      <p className="mt-3 text-center text-xs text-muted">Illustrative orchestration concept — not a live execution.</p>
+      <p className="mt-3 text-center text-xs text-muted">Three examples of how agents work together</p>
     </figure>
   )
 }
