@@ -21,7 +21,7 @@ export function WakeUpNotice() {
     <div role="status" aria-label="Server" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
       {waiting && (
         <p className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm shadow-lift">
-          The server is waking up. This takes up to half a minute.
+          The server is waking up. This takes about a minute.
         </p>
       )}
     </div>
