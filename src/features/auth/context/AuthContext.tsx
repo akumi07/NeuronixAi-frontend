@@ -42,7 +42,7 @@ export type RegisterOutcome =
 export type AuthedUpload = <T>(path: string, form: FormData, options?: { signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number }) => Promise<T>
 
 /** Ends when the server closes the stream. */
-export type AuthedStream = (path: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal) => Promise<void>
+export type AuthedStream = (path: string, onEvent: (e: StreamEvent) => void, signal: AbortSignal, body?: unknown) => Promise<void>
 
 interface AuthContextValue {
   authedStream: AuthedStream
@@ -141,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const authedStream = useCallback<AuthedStream>(
-    (path, onEvent, signal) => tokens.run((token) => apiStream(path, token, onEvent, signal)),
+    (path, onEvent, signal, body) => tokens.run((token) => apiStream(path, token, onEvent, signal, body)),
     [tokens],
   )
 
