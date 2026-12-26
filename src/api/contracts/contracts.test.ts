@@ -13,7 +13,7 @@ describe('document contract', () => {
   })
   it('parses the verified upload response', () => {
     const d = documentRecord.parse({ id: 4, fileName: 'a.pdf', fileType: 'application/pdf', fileSize: 10, status: 'UPLOADED', createdAt: '2026-10-20T08:00:00', updatedAt: '2026-10-20T08:00:00' })
-    expect(d.id).toBe('4')
+    expect(d.id).toBe(4)
   })
 })
 

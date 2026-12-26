@@ -1,95 +1,52 @@
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { FileText, Loader2, Play, Trash2 } from 'lucide-react'
-import type { DocumentPhase } from '../../../api/contracts/documents'
-import { ErrorNotice, Skeleton } from '../../../components/ui/State'
+import { FileText, FolderMinus, Loader2, RotateCw, Trash2 } from 'lucide-react'
+import { documentPhase, type DocumentPhase, type DocumentRecord } from '../../../api/contracts/documents'
+import { Button, IconButton } from '../../../components/ui/Button'
+import { Badge } from '../../../components/ui/Surface'
 import { formatDay } from '../../../lib/formatDate'
-import { ConfirmDialog } from '../../../components/ui/Modal'
-import type { Displayed, KnowledgeApi } from '../hooks/useKnowledge'
 import { formatBytes } from '../lib/validateFile'
 
-const PHASE: Record<DocumentPhase, { label: string; cls: string }> = {
-  uploaded: { label: 'Uploaded', cls: 'bg-blue/10 text-info' },
-  processing: { label: 'Processing', cls: 'bg-amber/25 text-warning' },
-  ready: { label: 'Ready for retrieval', cls: 'bg-mint/20 text-success' },
-  failed: { label: 'Processing failed', cls: 'bg-coral/15 text-danger' },
-  unknown: { label: 'Status not confirmed', cls: 'bg-line text-muted' },
+const PHASE: Record<DocumentPhase, { label: string; tone: 'neutral' | 'warning' | 'success' | 'danger' }> = {
+  uploaded: { label: 'Not processed', tone: 'neutral' },
+  processing: { label: 'Processing', tone: 'warning' },
+  ready: { label: 'Ready', tone: 'success' },
+  failed: { label: 'Failed', tone: 'danger' },
+  unknown: { label: 'Unknown', tone: 'neutral' },
 }
 
-function DocRow({ doc, k, onDelete }: { doc: Displayed; k: KnowledgeApi; onDelete: () => void }) {
-  const proc = k.process[doc.id]
-  const p = PHASE[doc.phase]
-  const ready = doc.phase === 'ready'
-  const canProcess = doc.phase === 'uploaded' || doc.phase === 'failed'
-  const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold transition hover:border-violet/40 hover:text-violet disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-inherit'
-  return (
-    <motion.li layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="py-4">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint/20 text-success"><FileText size={20} aria-hidden="true" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{doc.fileName}</p>
-          <p className="text-xs text-muted">{formatBytes(doc.fileSize)} · Uploaded {formatDay(doc.createdAt) || 'just now'} · ID {doc.id}</p>
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-            <span className={`rounded-full px-2.5 py-1 font-bold ${p.cls}`}>{p.label}</span>
-            {doc.phase === 'unknown' && <span className="text-muted">Backend status: “{doc.status}”</span>}
-            {doc.phase === 'uploaded' && <span className="rounded-full border border-dashed border-muted/40 px-2.5 py-1 font-semibold text-muted">Not indexed yet</span>}
-            {ready && doc.pageCount && <span className="text-muted">{doc.pageCount} {doc.pageCount === 1 ? 'page' : 'pages'}</span>}
-          </p>
-          {doc.phase === 'failed' && doc.failureReason && <p className="mt-1 text-xs text-danger">{doc.failureReason.slice(0, 240)}</p>}
-          {doc.phase === 'uploaded' && <p className="mt-1 text-xs text-muted">This file is stored but can’t be used for answers yet. Choose Process.</p>}
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {canProcess && (
-              <button type="button" className={btn} onClick={() => void k.processDocument(doc.id)} disabled={proc?.running}>
-                {proc?.running ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Play size={13} aria-hidden="true" />} {doc.phase === 'uploaded' ? 'Process' : 'Try again'}
-              </button>
-            )}
-            <button type="button" className={btn} onClick={onDelete}>
-              <Trash2 size={13} aria-hidden="true" /> Delete
-            </button>
-          </div>
-          {proc?.failure && <div className="mt-2"><ErrorNotice failure={proc.failure} /></div>}
-        </div>
-      </div>
-    </motion.li>
-  )
+interface Props {
+  documents: DocumentRecord[]
+  /** The document an action is running for. */
+  busyId: number | null
+  onProcess: (d: DocumentRecord) => void
+  onDelete: (d: DocumentRecord) => void
+  /** Only inside a knowledge base. */
+  onTakeOut?: (d: DocumentRecord) => void
 }
 
-export function DocumentList({ k }: { k: KnowledgeApi }) {
-  const [confirm, setConfirm] = useState<Displayed | null>(null)
-  const [deleting, setDeleting] = useState(false)
-
+export function DocumentList({ documents, busyId, onProcess, onDelete, onTakeOut }: Props) {
   return (
-    <section aria-label="Documents" className="rounded-3xl border border-line bg-surface p-5 shadow-soft sm:p-6">
-      <h2 className="font-display text-xl font-bold">Your documents</h2>
-
-      {k.list.phase === 'loading' && <div aria-busy="true" className="mt-4 space-y-3"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>}
-      {k.list.phase === 'error' && <div className="mt-4"><ErrorNotice failure={k.list.failure} onRetry={k.recheckList} /></div>}
-      {k.deleteFailure && <div className="mt-3"><ErrorNotice failure={k.deleteFailure} /></div>}
-
-      {k.docs.length === 0 ? k.list.phase === 'ready' && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-          <p className="font-semibold">No documents yet</p>
-          <p className="mt-1 text-sm text-muted">Upload a PDF above. It will appear here with the status the backend reports.</p>
-        </div>
-      ) : (
-        <ul className="mt-3 divide-y divide-line">
-          <AnimatePresence initial={false}>
-            {k.docs.map((d) => <DocRow key={d.id} doc={d} k={k} onDelete={() => setConfirm(d)} />)}
-          </AnimatePresence>
-        </ul>
-      )}
-
-      {confirm && (
-        <ConfirmDialog
-          title="Delete this document?"
-          body={`“${confirm.fileName}” will be removed. This can’t be undone.`}
-          confirmLabel="Delete document"
-          busy={deleting}
-          onCancel={() => setConfirm(null)}
-          onConfirm={async () => { setDeleting(true); await k.deleteDocument(confirm.id); setDeleting(false); setConfirm(null) }}
-        />
-      )}
-    </section>
+    <ul aria-label="Documents" className="divide-y divide-line">
+      {documents.map((d) => {
+        const phase = documentPhase(d.status)
+        const busy = busyId === d.id
+        const facts = [formatBytes(d.fileSize), d.pageCount && `${d.pageCount} ${d.pageCount === 1 ? 'page' : 'pages'}`, formatDay(d.createdAt)]
+        return (
+          <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet"><FileText size={18} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="truncate font-semibold" title={d.fileName}>{d.fileName}</p>
+              <p className="text-xs text-muted">{facts.filter(Boolean).join(' · ')}</p>
+              {phase === 'failed' && d.failureReason && <p className="mt-0.5 text-xs text-danger">{d.failureReason}</p>}
+            </div>
+            <Badge tone={PHASE[phase].tone}>{phase === 'processing' && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}{PHASE[phase].label}</Badge>
+            <div className="flex items-center">
+              {(phase === 'failed' || phase === 'uploaded') && <Button size="sm" busy={busy} onClick={() => onProcess(d)}>{!busy && <RotateCw size={13} aria-hidden="true" />}{phase === 'failed' ? 'Try again' : 'Process'}</Button>}
+              {onTakeOut && <IconButton label={`Take ${d.fileName} out of this knowledge base`} disabled={busy} onClick={() => onTakeOut(d)}><FolderMinus size={16} aria-hidden="true" /></IconButton>}
+              <IconButton label={`Delete ${d.fileName}`} disabled={busy} onClick={() => onDelete(d)} className="hover:!text-danger"><Trash2 size={16} aria-hidden="true" /></IconButton>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

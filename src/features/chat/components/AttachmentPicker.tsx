@@ -49,12 +49,11 @@ export function AttachmentPicker({ library, value, onSave, onClose }: { library:
           <fieldset>
             <legend className="mb-1 text-xs font-bold uppercase tracking-wider text-muted">Documents</legend>
             {documents.map((d) => {
-              const id = Number(d.id)
               const ready = documentPhase(d.status) === 'ready'
-              const checked = chosen.documentIds.includes(id)
+              const checked = chosen.documentIds.includes(d.id)
               return (
                 <label key={d.id} className={ROW}>
-                  <input type="checkbox" className="size-4 accent-brand" checked={checked} disabled={!ready && !checked} onChange={() => setChosen({ ...chosen, documentIds: toggle(chosen.documentIds, id) })} />
+                  <input type="checkbox" className="size-4 accent-brand" checked={checked} disabled={!ready && !checked} onChange={() => setChosen({ ...chosen, documentIds: toggle(chosen.documentIds, d.id) })} />
                   <FileText size={17} className="shrink-0 text-violet" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{d.fileName}</span>
                   {!ready && <Badge tone={documentPhase(d.status) === 'failed' ? 'danger' : 'warning'}>{documentPhase(d.status) === 'failed' ? 'Failed' : 'Not ready'}</Badge>}

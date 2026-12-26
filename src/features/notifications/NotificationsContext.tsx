@@ -3,7 +3,9 @@ import { useApi } from '../../api/call'
 import { notification, notificationList, unreadCount, type Notification } from '../../api/contracts/notifications'
 import { ENDPOINTS } from '../../api/endpoints'
 import type { StreamEvent } from '../../lib/eventStream'
+import { useToast } from '../../components/ui/Toast'
 import { useAuth } from '../auth/context/AuthContext'
+import { describeNotification } from './describe'
 
 const SHOWN = 20
 const FIRST_RETRY_MS = 1_000
@@ -12,12 +14,10 @@ const MAX_RETRY_MS = 60_000
 interface NotificationsValue {
   items: Notification[]
   unread: number
-  /** The newest one that arrived while the app was open, for screen readers. */
-  latest: Notification | null
   markAllRead: () => void
 }
 
-const NotificationsContext = createContext<NotificationsValue>({ items: [], unread: 0, latest: null, markAllRead: () => {} })
+const NotificationsContext = createContext<NotificationsValue>({ items: [], unread: 0, markAllRead: () => {} })
 
 const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
   const t = setTimeout(resolve, ms)
@@ -28,9 +28,9 @@ const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) =
 function LiveNotifications({ children }: { children: ReactNode }) {
   const call = useApi()
   const { authedStream } = useAuth()
+  const toast = useToast()
   const [items, setItems] = useState<Notification[]>([])
   const [unread, setUnread] = useState(0)
-  const [latest, setLatest] = useState<Notification | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -59,7 +59,8 @@ function LiveNotifications({ children }: { children: ReactNode }) {
         if (!parsed.success) return
         setItems((all) => [parsed.data, ...all.filter((n) => n.id !== parsed.data.id)].slice(0, SHOWN))
         setUnread((n) => n + 1)
-        setLatest(parsed.data)
+        const { text, to } = describeNotification(parsed.data)
+        toast(text, { to, tone: parsed.data.type === 'DOCUMENT_FAILED' ? 'error' : 'success' })
       }
     }
 
@@ -74,7 +75,7 @@ function LiveNotifications({ children }: { children: ReactNode }) {
     }
     void stayConnected()
     return () => controller.abort()
-  }, [call, authedStream])
+  }, [call, authedStream, toast])
 
   const newest = items[0]?.id
   const markAllRead = useCallback(() => {
@@ -86,7 +87,7 @@ function LiveNotifications({ children }: { children: ReactNode }) {
     )
   }, [call, newest])
 
-  const value = useMemo(() => ({ items, unread, latest, markAllRead }), [items, unread, latest, markAllRead])
+  const value = useMemo(() => ({ items, unread, markAllRead }), [items, unread, markAllRead])
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
 }
 
