@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { z } from 'zod'
 import { parseResponse, useApi } from '../../../api/call'
 import { documentList, documentRecord, type DocumentRecord } from '../../../api/contracts/documents'
 import { ENDPOINTS } from '../../../api/endpoints'
@@ -20,8 +19,5 @@ export function useDocumentApi() {
     list: (signal?: AbortSignal) => call(ENDPOINTS.documents.list, { signal, schema: documentList }),
     remove: (id: string) => call(ENDPOINTS.documents.remove, { params: id }),
     process: (id: string) => call(ENDPOINTS.documents.process, { params: id, schema: documentRecord }),
-    /** Development only, until the chat answers from documents. */
-    askTest: (id: string, question: string, topK: number, signal?: AbortSignal) =>
-      call(ENDPOINTS.ragTest.ask, { params: id, query: { question, topK }, signal, schema: z.unknown() }).then(String),
   }), [call, authedUpload])
 }

@@ -20,12 +20,3 @@ export function Row({ label, children }: { label: string; children: ReactNode })
     </div>
   )
 }
-
-export function Unavailable({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line bg-canvas p-4 text-sm text-muted">{children}</p>
-}
-
-export function StatusDot({ tone }: { tone: 'ok' | 'bad' | 'unknown' }) {
-  const cls = tone === 'ok' ? 'bg-mint' : tone === 'bad' ? 'bg-coral' : 'bg-muted/50'
-  return <span aria-hidden="true" className={`inline-block size-2.5 rounded-full ${cls}`} />
-}

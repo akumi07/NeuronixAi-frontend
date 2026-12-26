@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
-import { formatDay } from '../dashboard/data/formatDate'
+import { formatDay } from '../../lib/formatDate'
 import { describeNotification } from './describe'
 import { useNotifications } from './NotificationsContext'
 

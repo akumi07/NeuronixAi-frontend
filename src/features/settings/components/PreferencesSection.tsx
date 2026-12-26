@@ -21,7 +21,7 @@ function Choice<K extends keyof Preferences>({ name, legend, value, options, hel
 export function PreferencesSection() {
   const prefs = usePreferences()
   return (
-    <SettingsSection id="preferences" title="Interface" description="Saved in this browser only. These never leave your device.">
+    <SettingsSection id="preferences" title="Appearance" description="Saved in this browser only.">
       <Choice name="theme" legend="Theme" value={prefs.theme} help="“System” follows the light or dark setting of your device." options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       <Choice name="motion" legend="Animation" value={prefs.motion} help="“System” follows your operating system’s reduced-motion setting." options={[{ value: 'system', label: 'Follow system' }, { value: 'reduce', label: 'Reduce motion' }]} />
       <Choice name="textSize" legend="Text size" value={prefs.textSize} help="Scales text and spacing across the app." options={[{ value: 'default', label: 'Default' }, { value: 'large', label: 'Large' }]} />

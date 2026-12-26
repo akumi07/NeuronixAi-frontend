@@ -1,5 +1,5 @@
 import { ApiError } from './errors'
-import { normalizeError, type CategorizeOptions, type ErrorCategory } from './normalize'
+import { normalizeError, type ErrorCategory } from './normalize'
 
 export interface Failure {
   title: string
@@ -8,8 +8,8 @@ export interface Failure {
 }
 
 /** Safe, generic copy for failed calls (see src/api/normalize.ts). Server text and record data are never shown. */
-export function describeFailure(error: unknown, options?: CategorizeOptions): Failure {
-  const n = normalizeError(error, options)
+export function describeFailure(error: unknown): Failure {
+  const n = normalizeError(error)
   return { title: n.title, message: n.message, category: n.category }
 }
 

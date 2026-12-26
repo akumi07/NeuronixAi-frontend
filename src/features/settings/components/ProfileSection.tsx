@@ -1,21 +1,20 @@
-import { formatDay } from '../../dashboard/data/formatDate'
-import { ErrorNotice, InDevelopmentNotice, Skeleton } from '../../dashboard/components/StateViews'
-import { useCurrentUser } from '../../dashboard/hooks/useCurrentUser'
+import { ErrorNotice, Skeleton } from '../../../components/ui/State'
+import { formatDay } from '../../../lib/formatDate'
+import { useCurrentUser } from '../useCurrentUser'
 import { Row, SettingsSection } from './SettingsParts'
 
 export function ProfileSection() {
-  const { me, retry } = useCurrentUser()
+  const { user, failure, retry } = useCurrentUser()
   return (
-    <SettingsSection id="profile" title="Profile" description="Your account details, as stored by NeuronixAI.">
-      {me.status === 'loading' && <div aria-busy="true" className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /></div>}
-      {me.status === 'error' && <ErrorNotice failure={me.failure} onRetry={retry} />}
-      {me.status === 'ready' && (
+    <SettingsSection id="profile" title="Profile" description="Your account.">
+      {!user && !failure && <div aria-busy="true" className="space-y-3"><Skeleton className="h-6" /><Skeleton className="h-6" /></div>}
+      {failure && <ErrorNotice failure={failure} onRetry={retry} />}
+      {user && (
         <dl className="space-y-4">
-          <Row label="Email">{me.data.email}</Row>
-          <Row label="Member since">{formatDay(me.data.createdAt) || 'Unknown'}</Row>
+          <Row label="Email">{user.email}</Row>
+          <Row label="Member since">{formatDay(user.createdAt) || 'Unknown'}</Row>
         </dl>
       )}
-      <InDevelopmentNotice compact message="Editing your profile is still in development: the backend has no endpoint for changing your details yet." />
     </SettingsSection>
   )
 }

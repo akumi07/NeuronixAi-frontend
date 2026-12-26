@@ -4,9 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useApi } from '../../../api/call'
 import { ENDPOINTS } from '../../../api/endpoints'
-import { effectiveStatus, isApiError } from '../../../api/errors'
-import { describeFailure, type Failure } from '../../dashboard/api/failures'
-import { ErrorNotice } from '../../dashboard/components/StateViews'
+import { isApiError } from '../../../api/errors'
+import { describeFailure, type Failure } from '../../../api/failures'
+import { ErrorNotice } from '../../../components/ui/State'
 import { AuthShell } from '../components/AuthShell'
 import { PasswordRequirements } from '../components/PasswordRequirements'
 import { PasswordField, SubmitButton } from '../components/FormControls'
@@ -43,10 +43,10 @@ export default function ResetPasswordPage() {
     } catch (e) {
       resetField('password'); resetField('confirmPassword')
       const code = isApiError(e) ? e.code : undefined
-      const status = isApiError(e) && e.kind === 'http' ? effectiveStatus(e) : 0
+      const status = isApiError(e) && e.kind === 'http' ? e.status : 0
       if (code === 'RESET_TOKEN_EXPIRED' || code === 'RESET_TOKEN_INVALID' || status === 410 || (status === 401 && code)) setFailure(EXPIRED)
       else if (code === 'PASSWORD_POLICY_VIOLATION' || status === 400) setFailure({ title: 'Password not accepted', message: 'Choose a different password that meets the requirements.', category: 'validation' })
-      else setFailure(describeFailure(e, { planned: true, publicEndpoint: true }))
+      else setFailure(describeFailure(e))
     }
   })
 
