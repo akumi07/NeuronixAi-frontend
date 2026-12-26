@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { FileUp, Loader2 } from 'lucide-react'
-import type { Failure } from '../../dashboard/api/failures'
-import { ErrorNotice } from '../../dashboard/components/StateViews'
+import type { Failure } from '../../../api/failures'
+import { ErrorNotice } from '../../../components/ui/State'
 import { MAX_FILE_BYTES, formatBytes } from '../lib/validateFile'
 
 interface Props {

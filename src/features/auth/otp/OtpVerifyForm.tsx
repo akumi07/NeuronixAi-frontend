@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Loader2, RotateCw } from 'lucide-react'
-import type { Failure } from '../../dashboard/api/failures'
-import { ErrorNotice } from '../../dashboard/components/StateViews'
+import type { Failure } from '../../../api/failures'
+import { ErrorNotice } from '../../../components/ui/State'
 import { FormAlert, SubmitButton } from '../components/FormControls'
 import { describeOtpFailure } from './otpErrors'
 import { OtpInput } from './OtpInput'
@@ -36,7 +36,7 @@ export function OtpVerifyForm({ maskedEmail, initialCooldownSeconds, verify, res
     } catch (e) {
       const f = describeOtpFailure(e, 'verify')
       setFailure(f)
-      if (f.category !== 'unavailable') setCode('') // keep the digits when the feature is simply not available yet
+      setCode('')
     } finally {
       setSubmitting(false)
     }
@@ -56,7 +56,7 @@ export function OtpVerifyForm({ maskedEmail, initialCooldownSeconds, verify, res
     }
   }
 
-  const fieldError = failure && failure.category !== 'unavailable' && failure.category !== 'server' && failure.category !== 'network' && failure.category !== 'timeout' ? failure.message : null
+  const fieldError = failure && failure.category !== 'server' && failure.category !== 'network' && failure.category !== 'timeout' ? failure.message : null
 
   return (
     <form method="post" noValidate onSubmit={(e) => { e.preventDefault(); void submit(code) }} className="space-y-5">

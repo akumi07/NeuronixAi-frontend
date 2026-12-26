@@ -3,14 +3,7 @@ import { authApi } from '../api/authApi'
 import { ApiError, apiRequest, apiStream, apiUpload, type HttpMethod } from '../api/httpClient'
 import { readTokenEmail } from '../api/jwtExpiry'
 import { SessionTokens } from './sessionTokens'
-import { clearHandoffDraft } from '../../../lib/handoffDraft'
-import { clearHeldExecution } from '../../../lib/executionHandoff'
-import { clearSelectedDocuments } from '../../../lib/documentSelection'
-import { clearAllAvailability } from '../../../api/availability'
 import type { StreamEvent } from '../../../lib/eventStream'
-
-/** Everything private or session-specific that lives outside React state. */
-const clearPrivateMemory = () => { clearHandoffDraft(); clearHeldExecution(); clearSelectedDocuments(); clearAllAvailability() }
 
 /**
  * The access token (15 minutes) lives in memory only. The refresh token is in an HttpOnly cookie that this code cannot
@@ -77,7 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEmail(null)
     setStatus('signedOut')
     setSessionExpired(expired)
-    clearPrivateMemory()
   }, [])
 
   const [tokens] = useState(() => new SessionTokens(authApi.refresh, () => signOutLocally(true)))

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { FileText, Loader2, MessageSquareText, Play, Trash2 } from 'lucide-react'
-import { ENABLE_RAG_TEST_ENDPOINTS } from '../../../api/config'
+import { FileText, Loader2, Play, Trash2 } from 'lucide-react'
 import type { DocumentPhase } from '../../../api/contracts/documents'
-import { ErrorNotice, Skeleton } from '../../dashboard/components/StateViews'
-import { formatDay } from '../../dashboard/data/formatDate'
+import { ErrorNotice, Skeleton } from '../../../components/ui/State'
+import { formatDay } from '../../../lib/formatDate'
 import { ConfirmDialog } from '../../../components/ui/Modal'
 import type { Displayed, KnowledgeApi } from '../hooks/useKnowledge'
 import { formatBytes } from '../lib/validateFile'
@@ -17,7 +16,7 @@ const PHASE: Record<DocumentPhase, { label: string; cls: string }> = {
   unknown: { label: 'Status not confirmed', cls: 'bg-line text-muted' },
 }
 
-function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: KnowledgeApi; onAsk: () => void; askActive: boolean; onDelete: () => void }) {
+function DocRow({ doc, k, onDelete }: { doc: Displayed; k: KnowledgeApi; onDelete: () => void }) {
   const proc = k.process[doc.id]
   const p = PHASE[doc.phase]
   const ready = doc.phase === 'ready'
@@ -26,7 +25,6 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
   return (
     <motion.li layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="py-4">
       <div className="flex items-start gap-3">
-        <input type="checkbox" checked={k.selected.has(doc.id)} onChange={() => k.toggleSelected(doc.id)} aria-label={`Use ${doc.fileName} as context in the workspace`} className="mt-3.5 size-4 shrink-0 accent-violet" />
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint/20 text-success"><FileText size={20} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{doc.fileName}</p>
@@ -46,11 +44,6 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
                 {proc?.running ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Play size={13} aria-hidden="true" />} {doc.phase === 'uploaded' ? 'Process' : 'Try again'}
               </button>
             )}
-            {ENABLE_RAG_TEST_ENDPOINTS && (
-              <button type="button" className={btn} onClick={onAsk} disabled={!ready} aria-pressed={askActive}>
-                <MessageSquareText size={13} aria-hidden="true" /> Ask about this
-              </button>
-            )}
             <button type="button" className={btn} onClick={onDelete}>
               <Trash2 size={13} aria-hidden="true" /> Delete
             </button>
@@ -62,7 +55,7 @@ function DocRow({ doc, k, onAsk, askActive, onDelete }: { doc: Displayed; k: Kno
   )
 }
 
-export function DocumentList({ k, askId, onAsk }: { k: KnowledgeApi; askId: string | null; onAsk: (id: string) => void }) {
+export function DocumentList({ k }: { k: KnowledgeApi }) {
   const [confirm, setConfirm] = useState<Displayed | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -82,11 +75,10 @@ export function DocumentList({ k, askId, onAsk }: { k: KnowledgeApi; askId: stri
       ) : (
         <ul className="mt-3 divide-y divide-line">
           <AnimatePresence initial={false}>
-            {k.docs.map((d) => <DocRow key={d.id} doc={d} k={k} askActive={askId === d.id} onAsk={() => onAsk(d.id)} onDelete={() => setConfirm(d)} />)}
+            {k.docs.map((d) => <DocRow key={d.id} doc={d} k={k} onDelete={() => setConfirm(d)} />)}
           </AnimatePresence>
         </ul>
       )}
-      {k.docs.length > 0 && <p className="mt-3 text-xs text-muted">Tick documents to offer them as context in the workspace. </p>}
 
       {confirm && (
         <ConfirmDialog

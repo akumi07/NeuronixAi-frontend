@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApi } from '../../../api/call'
 import { notificationPreferences, type NotificationPreferences } from '../../../api/contracts/notifications'
 import { ENDPOINTS } from '../../../api/endpoints'
-import { describeFailure, isAborted, type Failure } from '../../dashboard/api/failures'
-import { ErrorNotice, Skeleton } from '../../dashboard/components/StateViews'
+import { describeFailure, isAborted, type Failure } from '../../../api/failures'
+import { ErrorNotice, Skeleton } from '../../../components/ui/State'
 import { SettingsSection } from './SettingsParts'
 
 const LABELS: Array<[string, string]> = [
