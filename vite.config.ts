@@ -29,7 +29,7 @@ function cspPlugin(apiOrigin: string): Plugin {
   }
 }
 
-// The backend sets no CORS headers, so in development `/api` and `/actuator` are proxied to it (same-origin for the browser).
+// In development `/api` and `/actuator` are proxied to the backend (same-origin for the browser).
 // VITE_* values are non-secret and must never hold credentials.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')

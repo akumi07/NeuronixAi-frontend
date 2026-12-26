@@ -9,4 +9,5 @@ export const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL ?? '').re
 
 export const IS_DEV: boolean = import.meta.env.DEV
 
-export const REQUEST_TIMEOUT_MS = 15_000
+/** Long enough for a backend that has to wake up first. */
+export const REQUEST_TIMEOUT_MS = 45_000
