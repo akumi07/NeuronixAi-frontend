@@ -34,16 +34,13 @@ function cspPlugin(apiOrigin: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const target = env.VITE_DEV_API_TARGET || 'http://localhost:8080'
+  const proxy = { '/api': { target, changeOrigin: true }, '/actuator': { target, changeOrigin: true } }
   let apiOrigin = ''
   try { apiOrigin = env.VITE_API_BASE_URL ? new URL(env.VITE_API_BASE_URL).origin : '' } catch { /* invalid URL: ignore */ }
   return {
     plugins: [react(), tailwindcss(), cspPlugin(apiOrigin)],
-    server: {
-      proxy: {
-        '/api': { target, changeOrigin: true },
-        '/actuator': { target, changeOrigin: true },
-      },
-    },
+    server: { proxy },
+    preview: { proxy },
     worker: { format: 'es' as const },
     test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
   }
