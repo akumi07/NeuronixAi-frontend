@@ -16,7 +16,7 @@ export function CapabilityStarters({ onPick }: { onPick: (prompt: string) => voi
                 type="button"
                 onClick={() => onPick(s.prompt)}
                 title={a.description}
-                className="group inline-flex items-center gap-2 rounded-full border bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft"
+                className="group inline-flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-1.5 pr-4 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft"
                 style={{ borderColor: `${a.color}55` }}
               >
                 <span className="grid size-7 place-items-center rounded-full" style={{ background: `${a.color}1F`, color: a.color }}>

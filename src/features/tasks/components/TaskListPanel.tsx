@@ -48,15 +48,15 @@ export function TaskListPanel({ state, activeId, refreshing, onRefresh, onRetry,
   const current = Math.min(page, pages - 1)
   const visible = filtered.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(0) }
-  const selectCls = 'rounded-xl border border-line bg-white px-3 py-2 text-sm font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/15'
+  const selectCls = 'rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium outline-none focus:border-violet focus:ring-4 focus:ring-violet/15'
 
   return (
-    <section aria-label={`${noun.plural} list`} className="min-w-0 rounded-3xl border border-line bg-white p-4 shadow-soft sm:p-5">
+    <section aria-label={`${noun.plural} list`} className="min-w-0 rounded-3xl border border-line bg-surface p-4 shadow-soft sm:p-5">
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <label htmlFor="task-search" className="sr-only">Search {noun.plural}</label>
           <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <input id="task-search" type="search" maxLength={80} value={query} onChange={(e) => reset(setQuery)(e.target.value)} placeholder={`Search ${noun.plural} by title`} className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15" />
+          <input id="task-search" type="search" maxLength={80} value={query} onChange={(e) => reset(setQuery)(e.target.value)} placeholder={`Search ${noun.plural} by title`} className="w-full rounded-xl border border-line bg-surface py-2.5 pl-10 pr-3 text-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15" />
         </div>
         <button type="button" onClick={onRefresh} aria-label={`Refresh ${noun.plural}`} className="grid size-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:border-violet/40 hover:text-violet">
           <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
@@ -81,7 +81,7 @@ export function TaskListPanel({ state, activeId, refreshing, onRefresh, onRetry,
           <div className="rounded-2xl border border-dashed border-line bg-canvas p-8 text-center">
             <h2 className="font-display text-lg font-bold">No {noun.plural} yet</h2>
             <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{noun.emptyBody}</p>
-            <Link to="/app/workspace" className="mt-4 inline-block rounded-xl bg-gradient-to-br from-violet to-indigo px-4 py-2.5 text-sm font-semibold text-white">{noun.startLabel}</Link>
+            <Link to="/app/workspace" className="mt-4 inline-block rounded-xl bg-gradient-to-br from-brand to-brand-deep px-4 py-2.5 text-sm font-semibold text-white">{noun.startLabel}</Link>
           </div>
         )}
         {state.status === 'ready' && state.data.length > 0 && filtered.length === 0 && (
@@ -99,7 +99,7 @@ export function TaskListPanel({ state, activeId, refreshing, onRefresh, onRetry,
                 <li key={c.id}>
                   {group && group !== prev && <p className="mb-1 ml-7 mt-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{group}</p>}
                   <Link to={`${basePath}/${c.id}`} aria-current={active ? 'page' : undefined} className={`relative flex items-start gap-3 rounded-2xl py-3 pl-0 pr-3 transition ${active ? 'bg-violet/10' : 'hover:bg-canvas'}`}>
-                    <span aria-hidden="true" className={`z-10 mt-1.5 size-[15px] shrink-0 rounded-full border-[3px] ${active ? 'border-violet bg-white' : 'border-line bg-white'}`} />
+                    <span aria-hidden="true" className={`z-10 mt-1.5 size-[15px] shrink-0 rounded-full border-[3px] ${active ? 'border-violet bg-surface' : 'border-line bg-surface'}`} />
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate font-semibold ${active ? 'text-violet' : ''}`}>{titleOf(c)}</span>
                       <span className="block text-xs text-muted">Updated {formatDay(c.updatedAt)} · Created {formatDay(c.createdAt)}</span>

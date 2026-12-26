@@ -28,7 +28,7 @@ export function TaskComposer({ value, onChange, onSubmit, sending, failure, text
         e.preventDefault()
         if (canSend) onSubmit()
       }}
-      className="rounded-3xl border border-line bg-white p-2 shadow-lift transition focus-within:border-violet/50 focus-within:ring-4 focus-within:ring-violet/10"
+      className="rounded-3xl border border-line bg-surface p-2 shadow-lift transition focus-within:border-violet/50 focus-within:ring-4 focus-within:ring-violet/10"
     >
       <label htmlFor="task-input" className="sr-only">Describe your goal</label>
       <textarea
@@ -59,7 +59,7 @@ export function TaskComposer({ value, onChange, onSubmit, sending, failure, text
           type="submit"
           disabled={!canSend}
           aria-busy={sending}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-violet to-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgb(112_71_235/0.7)] transition enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-brand to-brand-deep px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgb(112_71_235/0.7)] transition enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {sending ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={16} aria-hidden="true" />}
           {sending ? 'Working…' : submitLabel}

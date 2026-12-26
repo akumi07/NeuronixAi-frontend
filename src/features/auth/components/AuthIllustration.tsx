@@ -25,7 +25,7 @@ export function AuthIllustration() {
         const Icon = a.icon
         return (
           <motion.g key={a.id} animate={{ y: [0, -5, 0] }} transition={{ duration: 4 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}>
-            <rect x={POS[i].x} y={POS[i].y} width="48" height="48" rx="14" fill="#fff" stroke={a.color} strokeOpacity="0.5" />
+            <rect x={POS[i].x} y={POS[i].y} width="48" height="48" rx="14" style={{ fill: 'var(--color-surface)' }} stroke={a.color} strokeOpacity="0.5" />
             <foreignObject x={POS[i].x + 12} y={POS[i].y + 12} width="24" height="24">
               <Icon size={24} color={a.color} aria-hidden="true" />
             </foreignObject>

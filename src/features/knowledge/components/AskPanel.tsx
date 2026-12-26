@@ -16,7 +16,7 @@ export function AskPanel({ k, doc }: { k: KnowledgeApi; doc: Displayed | null })
   const canAsk = !!doc && question.trim().length > 0 && !loading && !notReady
 
   return (
-    <section aria-label="Ask a document" className="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
+    <section aria-label="Ask a document" className="rounded-3xl border border-line bg-surface p-5 shadow-soft sm:p-6">
       <h2 className="font-display text-xl font-bold">Ask a document</h2>
       {!ENABLE_RAG_TEST_ENDPOINTS ? (
         <p className="mt-3 rounded-2xl border border-dashed border-line p-4 text-sm text-muted">Asking questions about your documents is still in development.</p>
@@ -25,19 +25,19 @@ export function AskPanel({ k, doc }: { k: KnowledgeApi; doc: Displayed | null })
       ) : (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); if (canAsk) void k.askDocument(doc.id, question.trim(), topK) }}>
           <p className="text-sm">Asking <strong className="break-words">{doc.fileName}</strong></p>
-          {notReady && <p className="rounded-xl bg-amber/15 p-3 text-xs text-[#7A5410]">This document can answer questions once it is ready.</p>}
+          {notReady && <p className="rounded-xl bg-amber/15 p-3 text-xs text-warning">This document can answer questions once it is ready.</p>}
           <div>
             <label htmlFor={`${id}-q`} className="mb-1 block text-sm font-semibold">Your question</label>
-            <textarea id={`${id}-q`} rows={3} maxLength={MAX_QUESTION} value={question} onChange={(e) => setQuestion(e.target.value)} disabled={loading} className="w-full resize-none rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60" />
+            <textarea id={`${id}-q`} rows={3} maxLength={MAX_QUESTION} value={question} onChange={(e) => setQuestion(e.target.value)} disabled={loading} className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60" />
           </div>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <label htmlFor={`${id}-k`} className="mb-1 block text-xs font-semibold text-muted">Passages to retrieve</label>
-              <select id={`${id}-k`} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm">
+              <select id={`${id}-k`} value={topK} onChange={(e) => setTopK(Number(e.target.value))} className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm">
                 {[3, 5, 8].map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
-            <button type="submit" disabled={!canAsk} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-violet to-indigo px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={!canAsk} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-brand to-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
               {loading ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Send size={15} aria-hidden="true" />} {loading ? 'Asking…' : 'Ask'}
             </button>
           </div>
@@ -53,7 +53,7 @@ export function AskPanel({ k, doc }: { k: KnowledgeApi; doc: Displayed | null })
               <CopyButton text={k.ask.answer} />
             </div>
             <MessageContent content={k.ask.answer} />
-            <p className="mt-3 text-xs text-[#7A5410]">Development only: this route does not exist in production.</p>
+            <p className="mt-3 text-xs text-warning">Development only: this route does not exist in production.</p>
           </div>
         )}
       </div>

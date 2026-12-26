@@ -12,7 +12,7 @@ export function VoiceButton({ voice, disabled }: { voice: VoiceApi; disabled: bo
       onClick={active ? voice.stop : () => voice.start(voice.currentText)}
       aria-pressed={active}
       aria-label={active ? 'Stop voice input' : 'Start voice input'}
-      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${active ? 'border-coral bg-coral/10 text-[#B8321F]' : 'border-line text-muted hover:border-violet/40 hover:text-violet'}`}
+      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${active ? 'border-coral bg-coral/10 text-danger' : 'border-line text-muted hover:border-violet/40 hover:text-violet'}`}
     >
       {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : active ? <Square size={14} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
       {busy ? 'Transcribing…' : active ? 'Stop' : 'Voice'}
@@ -39,12 +39,12 @@ export function VoiceStatus({ voice }: { voice: VoiceApi }) {
           <p className="font-semibold">Voice typing needs a one-time download</p>
           <p className="mt-1 text-muted">To work in every browser, NeuronixAI can transcribe on your device with a small speech model (about 40 MB, downloaded from Hugging Face and cached by your browser). Your audio never leaves this device.</p>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={voice.confirmDownload} className="rounded-lg bg-violet px-3 py-1.5 text-sm font-semibold text-white">Download and use</button>
+            <button type="button" onClick={voice.confirmDownload} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white">Download and use</button>
             <button type="button" onClick={voice.cancelConsent} className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold">Not now</button>
           </div>
         </div>
       )}
-      {voice.error && <p role="alert" className="text-[#9E2B1B]">{voice.error}</p>}
+      {voice.error && <p role="alert" className="text-danger">{voice.error}</p>}
       {voice.fallbackOffered && (
         <button type="button" onClick={voice.useOnDevice} className="rounded-lg border border-violet/40 px-3 py-1.5 text-sm font-semibold text-violet hover:bg-violet/5">Use on-device voice instead</button>
       )}

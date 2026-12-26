@@ -10,14 +10,44 @@
   --color-coral: #ff7867;
   --color-mint: #40d9a0;
   --color-amber: #ffbe55;
+  /* Filled buttons with white text. The same in both themes. */
+  --color-brand: #7047eb;
+  --color-brand-deep: #5145cd;
+  --color-danger-solid: #c2341f;
+  /* Text on a light tint of coral, mint, amber and blue. */
+  --color-danger: #9e2b1b;
+  --color-success: #14704d;
+  --color-warning: #7a5410;
+  --color-info: #1f5bb8;
   --color-canvas: #f7f8ff;
+  --color-surface: #ffffff;
   --color-ink: #20213a;
-  --color-muted: #6b7088;
+  --color-muted: #62677f;
   --color-line: #e8eaf5;
   --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --shadow-soft: 0 1px 2px rgb(32 33 58 / 0.04), 0 12px 32px -12px rgb(81 69 205 / 0.18);
   --shadow-lift: 0 2px 4px rgb(32 33 58 / 0.05), 0 24px 48px -16px rgb(81 69 205 / 0.28);
+}
+
+:root { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-violet: #a991ff;
+  --color-indigo: #b7b0ff;
+  --color-blue: #6aa8ff;
+  --color-coral: #ff8f80;
+  --color-danger: #ffb1a6;
+  --color-success: #7ee7bf;
+  --color-warning: #ffd591;
+  --color-info: #a3c9ff;
+  --color-canvas: #0f1020;
+  --color-surface: #191b30;
+  --color-ink: #eceefb;
+  --color-muted: #a5aac7;
+  --color-line: #2d3050;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 16px 40px -12px rgb(0 0 0 / 0.7);
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }

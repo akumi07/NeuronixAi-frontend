@@ -40,7 +40,7 @@ export function HistoryList({ state, activeId, actionFailure, onRetry, onDelete,
                 </Link>
                 {confirming === c.id ? (
                   <span className="flex shrink-0 gap-1 text-xs">
-                    <button type="button" onClick={() => { setConfirming(null); onDelete(c.id) }} className="rounded-md bg-coral px-2 py-1 font-semibold text-white">Delete</button>
+                    <button type="button" onClick={() => { setConfirming(null); onDelete(c.id) }} className="rounded-md bg-danger-solid px-2 py-1 font-semibold text-white">Delete</button>
                     <button type="button" onClick={() => setConfirming(null)} className="px-1 font-semibold text-muted">No</button>
                   </span>
                 ) : (

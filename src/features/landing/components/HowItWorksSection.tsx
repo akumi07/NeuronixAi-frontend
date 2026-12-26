@@ -17,7 +17,7 @@ export function HowItWorksSection() {
         {HOW_IT_WORKS.map((s, i) => (
           <li key={s.title} className="relative pl-16 lg:pl-0 lg:pt-16">
             <Reveal delay={i * 0.1}>
-              <span className="absolute left-0 top-0 grid size-12 place-items-center rounded-2xl bg-white font-display text-lg font-extrabold text-violet shadow-soft ring-1 ring-line lg:left-0">
+              <span className="absolute left-0 top-0 grid size-12 place-items-center rounded-2xl bg-surface font-display text-lg font-extrabold text-violet shadow-soft ring-1 ring-line lg:left-0">
                 {i + 1}
               </span>
               <h3 className="text-2xl font-bold">{s.title}</h3>

@@ -38,7 +38,7 @@ export function RecentWork({ state, activeId, actionFailure, onOpen, onDelete, o
           <ul className="mt-4 flex flex-col items-center gap-2">
             {EXAMPLES.map((t) => (
               <li key={t}>
-                <button type="button" onClick={() => onExample(t)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-violet/40 hover:text-violet">
+                <button type="button" onClick={() => onExample(t)} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium hover:border-violet/40 hover:text-violet">
                   “{t}”
                 </button>
               </li>
@@ -65,7 +65,7 @@ export function RecentWork({ state, activeId, actionFailure, onOpen, onDelete, o
               </button>
               {confirming === c.id ? (
                 <span className="flex items-center gap-1 text-xs">
-                  <button type="button" onClick={() => { setConfirming(null); onDelete(c.id) }} className="rounded-lg bg-coral px-2.5 py-1.5 font-semibold text-white">Delete</button>
+                  <button type="button" onClick={() => { setConfirming(null); onDelete(c.id) }} className="rounded-lg bg-danger-solid px-2.5 py-1.5 font-semibold text-white">Delete</button>
                   <button type="button" onClick={() => setConfirming(null)} className="rounded-lg px-2 py-1.5 font-semibold text-muted hover:text-ink">Cancel</button>
                 </span>
               ) : (

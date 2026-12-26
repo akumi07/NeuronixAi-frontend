@@ -102,8 +102,8 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
               const on = active.has(n.agent.id)
               return (
                 <g key={n.agent.id} style={{ transition: 'opacity .4s' }}>
-                  <path d={routerPath(n)} stroke={on ? n.agent.color : '#DADDEE'} strokeWidth={on ? 2.25 : 1.5} className={on ? 'flow-line' : ''} />
-                  <path d={resultPath(n)} stroke={on ? n.agent.color : '#E6E8F3'} strokeWidth={on ? 2.25 : 1.25} opacity={on ? 0.85 : 1} />
+                  <path d={routerPath(n)} stroke={on ? n.agent.color : 'var(--color-line)'} strokeWidth={on ? 2.25 : 1.5} className={on ? 'flow-line' : ''} />
+                  <path d={resultPath(n)} stroke={on ? n.agent.color : 'var(--color-line)'} strokeWidth={on ? 2.25 : 1.25} opacity={on ? 0.85 : 1} />
                 </g>
               )
             })}
@@ -111,7 +111,7 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
 
           {/* Goal */}
           <div
-            className="absolute left-[150px] top-0 flex h-[76px] w-[300px] items-center gap-3 rounded-2xl border border-line bg-white px-4 shadow-soft"
+            className="absolute left-[150px] top-0 flex h-[76px] w-[300px] items-center gap-3 rounded-2xl border border-line bg-surface px-4 shadow-soft"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet"><Target size={18} /></span>
             <span className="min-w-0">
@@ -122,7 +122,7 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
 
           {/* Routing layer */}
           <div
-            className="absolute flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet to-blue text-[13px] font-semibold text-white shadow-lift"
+            className="absolute flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-deep text-[13px] font-semibold text-white shadow-lift"
             style={{ left: ROUTER.cx - ROUTER.w / 2, top: ROUTER.y, width: ROUTER.w, height: ROUTER.h }}
           >
             <GitBranch size={16} /> Routing layer
@@ -135,13 +135,13 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
             return (
               <div
                 key={n.agent.id}
-                className="absolute flex items-center gap-3 rounded-2xl border bg-white px-3.5 transition-all duration-500"
+                className="absolute flex items-center gap-3 rounded-2xl border bg-surface px-3.5 transition-all duration-500"
                 style={{
                   left: n.x,
                   top: n.y,
                   width: CARD_W,
                   height: CARD_H,
-                  borderColor: on ? n.agent.color : '#E8EAF5',
+                  borderColor: on ? n.agent.color : 'var(--color-line)',
                   boxShadow: on ? `0 16px 32px -14px ${n.agent.color}88` : '0 1px 2px rgb(32 33 58 / 0.04)',
                   opacity: on ? 1 : 0.62,
                   transform: on ? 'translateY(-2px)' : 'none',
@@ -160,10 +160,10 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
 
           {/* Result */}
           <div
-            className="absolute flex items-center gap-3 rounded-2xl border border-line bg-gradient-to-br from-white to-[#EEF0FF] px-5 shadow-soft"
+            className="absolute flex items-center gap-3 rounded-2xl border border-line bg-gradient-to-br from-surface to-canvas px-5 shadow-soft"
             style={{ left: RESULT.x, top: RESULT.y, width: RESULT.w, height: RESULT.h }}
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-mint/20 text-[#1E9E6E]"><ArrowDownToLine size={18} /></span>
+            <span className="grid size-9 place-items-center rounded-xl bg-mint/20 text-success"><ArrowDownToLine size={18} /></span>
             <span>
               <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Consolidated result</span>
               <span className="block text-[14px] font-semibold text-ink">{scenario.outcome}</span>
@@ -174,12 +174,12 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
 
       {/* Small-screen stacked version */}
       <div className={compact ? '' : 'min-[560px]:hidden'} aria-hidden="true">
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Example goal</p>
           <p className="mt-1 text-sm font-semibold">{scenario.request}</p>
         </div>
         <div className="mx-auto h-5 w-px bg-violet/40" />
-        <div className="mx-auto w-fit rounded-full bg-gradient-to-r from-violet to-blue px-4 py-2 text-xs font-semibold text-white">Routing layer</div>
+        <div className="mx-auto w-fit rounded-full bg-gradient-to-r from-brand to-brand-deep px-4 py-2 text-xs font-semibold text-white">Routing layer</div>
         <div className="mx-auto h-5 w-px bg-violet/40" />
         <div className="grid grid-cols-2 gap-2.5">
           {AGENTS.map((a) => {
@@ -188,8 +188,8 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
             return (
               <div
                 key={a.id}
-                className="flex items-center gap-2 rounded-xl border bg-white p-2.5 transition-all"
-                style={{ borderColor: on ? a.color : '#E8EAF5', opacity: on ? 1 : 0.6 }}
+                className="flex items-center gap-2 rounded-xl border bg-surface p-2.5 transition-all"
+                style={{ borderColor: on ? a.color : 'var(--color-line)', opacity: on ? 1 : 0.6 }}
               >
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: `${a.color}1F`, color: a.color }}>
                   <Icon size={16} />
@@ -200,7 +200,7 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
           })}
         </div>
         <div className="mx-auto h-5 w-px bg-violet/40" />
-        <div className="rounded-2xl border border-line bg-gradient-to-br from-white to-[#EEF0FF] p-4 text-center shadow-soft">
+        <div className="rounded-2xl border border-line bg-gradient-to-br from-surface to-canvas p-4 text-center shadow-soft">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Consolidated result</p>
           <p className="mt-1 text-sm font-semibold">{scenario.outcome}</p>
         </div>
@@ -214,7 +214,7 @@ export function AgentOrchestrationVisual({ compact = false }: { compact?: boolea
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
             className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-              i === index ? 'border-violet bg-violet text-white' : 'border-line bg-white text-muted hover:border-violet/40 hover:text-violet'
+              i === index ? 'border-violet bg-brand text-white' : 'border-line bg-surface text-muted hover:border-violet/40 hover:text-violet'
             }`}
           >
             {w.label}

@@ -43,7 +43,7 @@ export default function WorkspaceSession({ email, conversationId, onHistoryChang
   const newTask = () => navigate('/app/workspace')
 
   const messageCount = session.thread.status === 'ready' ? session.thread.data.length : 0
-  const tabCls = (active: boolean) => `flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${active ? 'bg-white text-violet shadow-sm' : 'text-muted'}`
+  const tabCls = (active: boolean) => `flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${active ? 'bg-surface text-violet shadow-sm' : 'text-muted'}`
 
   return (
     <div>
@@ -68,14 +68,14 @@ export default function WorkspaceSession({ email, conversationId, onHistoryChang
             onCancelExecution={session.executions.latest ? () => void session.executions.cancel(session.executions.latest!.executionId) : undefined}
           />
           {session.documentsNotUsed && (
-            <p role="status" className="rounded-2xl border border-amber/50 bg-amber/10 p-3 text-sm text-[#7A5410]">Your selected documents were <strong>not</strong> used: document-grounded answers aren’t available in this chat yet, so this reply is general.</p>
+            <p role="status" className="rounded-2xl border border-amber/50 bg-amber/10 p-3 text-sm text-warning">Your selected documents were <strong>not</strong> used: document-grounded answers aren’t available in this chat yet, so this reply is general.</p>
           )}
           <div className="sticky bottom-0 z-10 space-y-3 bg-gradient-to-t from-canvas via-canvas/95 to-transparent pb-3 pt-6">
             {selectedDocs.length > 0 && (
               <ul aria-label="Selected documents" className="flex flex-wrap gap-2">
                 {selectedDocs.map((d) => (
-                  <li key={d.id} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pl-3 pr-1.5 text-xs font-semibold">
-                    <FileText size={13} className="text-[#14704D]" aria-hidden="true" /> {d.name}
+                  <li key={d.id} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-3 pr-1.5 text-xs font-semibold">
+                    <FileText size={13} className="text-success" aria-hidden="true" /> {d.name}
                     <button type="button" aria-label={`Remove ${d.name}`} onClick={() => setSelectedDocuments(email, selectedDocs.filter((x) => x.id !== d.id))} className="grid size-5 place-items-center rounded-full text-muted hover:bg-line hover:text-ink"><X size={12} aria-hidden="true" /></button>
                   </li>
                 ))}

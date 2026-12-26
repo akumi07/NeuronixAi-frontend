@@ -17,7 +17,7 @@ export default function KnowledgePage({ email }: { email: string }) {
   return (
     <AppShell email={email} onLogout={logout} active="knowledge" wide>
       <div className="mb-6 max-w-2xl">
-        <p className="text-xs font-bold tracking-[0.16em] text-[#14704D]">KNOWLEDGE BASE</p>
+        <p className="text-xs font-bold tracking-[0.16em] text-success">KNOWLEDGE BASE</p>
         <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] sm:text-5xl">Your documents, kept in one place.</h1>
         <p className="mt-3 text-muted">Knowledge is one capability among many in NeuronixAI. A document is only used for answers once the backend reports it as ready.</p>
       </div>
@@ -26,7 +26,7 @@ export default function KnowledgePage({ email }: { email: string }) {
           <UploadPanel uploading={k.uploading} progress={k.progress} invalid={k.invalid} failure={k.uploadFailure} note={k.uploadNote} onChoose={k.choose} />
           <DocumentList k={k} askId={askId} onAsk={(id) => { setAskId(id); k.resetAsk() }} />
           {k.selected.size > 0 && (
-            <p className="rounded-2xl border border-line bg-white p-4 text-sm">{k.selected.size} selected. <Link to="/app/workspace" className="font-semibold text-violet underline">Open the workspace</Link> to offer them as context.</p>
+            <p className="rounded-2xl border border-line bg-surface p-4 text-sm">{k.selected.size} selected. <Link to="/app/workspace" className="font-semibold text-violet underline">Open the workspace</Link> to offer them as context.</p>
           )}
         </div>
         <div className="space-y-6">

@@ -67,11 +67,11 @@ export function OtpInput({ value, onChange, onComplete, disabled, error, label =
             aria-label={`Digit ${i + 1} of ${OTP_LENGTH}`}
             aria-invalid={error ? true : undefined}
             maxLength={OTP_LENGTH}
-            className={`h-14 w-full min-w-0 max-w-14 rounded-xl border bg-white text-center font-display text-2xl font-bold shadow-sm outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60 ${error ? 'border-coral' : 'border-line'}`}
+            className={`h-14 w-full min-w-0 max-w-14 rounded-xl border bg-surface text-center font-display text-2xl font-bold shadow-sm outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/15 disabled:opacity-60 ${error ? 'border-coral' : 'border-line'}`}
           />
         ))}
       </div>
-      {error && <p id={`${uid}-e`} role="alert" className="mt-2 text-sm text-[#D4442F]">{error}</p>}
+      {error && <p id={`${uid}-e`} role="alert" className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   )
 }
