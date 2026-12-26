@@ -11,7 +11,6 @@ const ep = <P = void>(method: HttpMethod, auth: Endpoint['auth'], path: (p: P) =
   ({ method, auth, path, ...extra })
 
 const V1 = '/api/v1'
-const enc = encodeURIComponent
 
 /** Every endpoint of the Spring Boot backend that the app uses. The browser talks to nothing else. */
 export const ENDPOINTS = {
@@ -43,12 +42,18 @@ export const ENDPOINTS = {
   },
   knowledgeBases: {
     list: ep('GET', 'bearer', () => `${V1}/knowledge-bases`),
+    create: ep('POST', 'bearer', () => `${V1}/knowledge-bases`),
+    update: ep<number>('PUT', 'bearer', (id) => `${V1}/knowledge-bases/${id}`),
+    remove: ep<number>('DELETE', 'bearer', (id) => `${V1}/knowledge-bases/${id}`),
+    documents: ep<number>('GET', 'bearer', (id) => `${V1}/knowledge-bases/${id}/documents`),
+    addDocument: ep<{ id: number; documentId: number }>('PUT', 'bearer', ({ id, documentId }) => `${V1}/knowledge-bases/${id}/documents/${documentId}`),
+    removeDocument: ep<{ id: number; documentId: number }>('DELETE', 'bearer', ({ id, documentId }) => `${V1}/knowledge-bases/${id}/documents/${documentId}`),
   },
   documents: {
     upload: ep('POST', 'bearer', () => `${V1}/documents`, { timeoutMs: 60_000 }),
     list: ep('GET', 'bearer', () => `${V1}/documents`),
-    remove: ep<string>('DELETE', 'bearer', (id) => `${V1}/documents/${enc(id)}`),
-    process: ep<string>('POST', 'bearer', (id) => `${V1}/documents/${enc(id)}/process`),
+    remove: ep<number>('DELETE', 'bearer', (id) => `${V1}/documents/${id}`),
+    process: ep<number>('POST', 'bearer', (id) => `${V1}/documents/${id}/process`),
   },
   notifications: {
     list: ep('GET', 'bearer', () => `${V1}/notifications`),

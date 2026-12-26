@@ -99,7 +99,7 @@ function Chat({ id }: { id: number | null }) {
       onRemove: () => setChangedAttachments({ ...chosen, knowledgeBaseIds: chosen.knowledgeBaseIds.filter((x) => x !== n) }),
     })),
     ...chosen.documentIds.map((n) => ({
-      key: `d${n}`, label: library.documents?.find((d) => Number(d.id) === n)?.fileName ?? 'Document',
+      key: `d${n}`, label: library.documents?.find((d) => d.id === n)?.fileName ?? 'Document',
       onRemove: () => setChangedAttachments({ ...chosen, documentIds: chosen.documentIds.filter((x) => x !== n) }),
     })),
   ]

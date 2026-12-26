@@ -1,10 +1,8 @@
 import { z } from 'zod'
 
-/** Documents as the backend returns them (docs/API_CONTRACT.md). */
-const id = z.union([z.string(), z.number()]).transform(String)
-
+/** Documents as the backend returns them. */
 export const documentRecord = z.object({
-  id: id,
+  id: z.number(),
   fileName: z.string(),
   fileType: z.string().optional().default(''),
   fileSize: z.number().optional().default(0),
