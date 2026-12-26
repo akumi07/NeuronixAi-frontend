@@ -9,5 +9,5 @@ export const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL ?? '').re
 
 export const IS_DEV: boolean = import.meta.env.DEV
 
-/** Long enough for a backend that has to wake up first. */
-export const REQUEST_TIMEOUT_MS = 45_000
+/** Longer than cloudflare/api-worker.js in the backend waits for a sleeping server. */
+export const REQUEST_TIMEOUT_MS = 100_000
