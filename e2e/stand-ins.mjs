@@ -57,7 +57,7 @@ const CODE = '**app.py**\n```python\n' + 'print("hello")\n'.repeat(50) + '```'
 const ANSWERS = [
   [/coding agent, a/, CODE, 60],
   [/requirements documents/, '- Employees see how many vacation days they have [1]', 15],
-  [/prepare the work/, '1. Write app.py', 15],
+  [/prepare the work of a coding/, '1. Write app.py', 15],
   [/planning agent/, '1. Start small.\n2. Finish.', 15],
   [/knowledge agent/, 'You get twenty five days [1].', 15],
   [/Rewrite the latest/, 'How many vacation days?', 0],
@@ -68,8 +68,9 @@ const usage = { prompt_tokens: 50, completion_tokens: 20, total_tokens: 70 }
 
 function route(message) {
   const build = /build it/i.test(message)
-  const agent = build || /code/i.test(message) ? 'coding' : /plan/i.test(message) ? 'planning' : /vacation/i.test(message) ? 'knowledge' : 'general'
-  return JSON.stringify({ agent, reason: `This is a job for the ${agent} agent.`, build_from_documents: build })
+  const team = [['knowledge', build], ['planning', build || /plan/i.test(message)], ['coding', build || /code/i.test(message)]].filter(([, yes]) => yes).map(([agent]) => agent)
+  const agents = team.length > 0 ? team : [/vacation/i.test(message) ? 'knowledge' : 'general']
+  return JSON.stringify({ agents, needs_documents: build || agents[0] === 'knowledge', sure: true, reason: `This is a job for: ${agents.join(', ')}.` })
 }
 
 export function startOpenAi(port) {

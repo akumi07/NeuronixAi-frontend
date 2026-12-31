@@ -11,6 +11,10 @@ export type Citation = z.infer<typeof citation>
 export const source = z.object({ number: z.number(), title: z.string(), url: z.string() })
 export type Source = z.infer<typeof source>
 
+/** What one agent did in a task of several agents. */
+export const step = z.object({ agent: agentName, status: z.string(), startedAt: z.string(), finishedAt: z.string() })
+export type Step = z.infer<typeof step>
+
 export const chatMessage = z.object({
   id: z.number(),
   role: z.string(),
@@ -22,6 +26,8 @@ export const chatMessage = z.object({
   citations: orEmpty(citation),
   sources: orEmpty(source),
   stages: orEmpty(agentName),
+  team: orEmpty(agentName),
+  steps: orEmpty(step),
 })
 export type ChatMessage = z.infer<typeof chatMessage>
 export const messageList = z.array(chatMessage)
@@ -34,11 +40,13 @@ export const attachments = z.object({ knowledgeBaseIds: z.array(z.number()), doc
 export type Attachments = z.infer<typeof attachments>
 export const NO_ATTACHMENTS: Attachments = { knowledgeBaseIds: [], documentIds: [] }
 
-/** The events of POST /chat/stream. Unknown ones are ignored, so the backend can add more. */
+/** The events of POST /chat/stream and /chat/{id}/continue. Unknown ones are ignored, so the backend can add more. */
 export const turnEvents = {
   start: z.object({ conversationId: z.number(), questionId: z.number(), answerId: z.number() }),
-  route: z.object({ agent: agentName, routeReason: z.string().nullish() }),
-  stage: z.object({ agent: agentName, status: z.string() }),
+  route: z.object({ agent: agentName, routeReason: z.string().nullish(), team: orEmpty(agentName) }),
+  /** An answer goes on: how much of its old text stays. */
+  resume: z.object({ keep: z.number(), restarted: z.boolean() }),
+  stage: z.object({ agent: agentName, status: z.string(), result: step.nullish() }),
   tool: z.object({ name: z.string(), status: z.string() }),
   token: z.object({ text: z.string() }),
   done: z.object({ conversationId: z.number(), message: chatMessage }),

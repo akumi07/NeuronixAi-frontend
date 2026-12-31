@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chatMessage } from '../../../api/contracts/chat'
-import { applyEvent, buildThread, flowStages, newTurn, parseTurnEvent, type Turn, type TurnEvent } from './turns'
+import { activity, applyEvent, buildThread, continuedTurn, flowStages, newTurn, parseTurnEvent, savedStages, type Turn, type TurnEvent } from './turns'
 
 const play = (turn: Turn, ...events: Array<[string, unknown]>) =>
   events.reduce((t, [name, data]) => applyEvent(t, parseTurnEvent(name, JSON.stringify(data)) as TurnEvent), turn)
@@ -38,11 +38,42 @@ describe('buildThread', () => {
   })
 })
 
-describe('flowStages', () => {
-  const states = (...stages: Array<['knowledge' | 'planning' | 'coding', boolean]>) => flowStages(stages.map(([agent, done]) => ({ agent, done }))).map((s) => s.state)
-  it('follows the task', () => {
-    expect(states(['knowledge', false])).toEqual(['active', 'waiting', 'waiting'])
-    expect(states(['knowledge', true], ['planning', false])).toEqual(['done', 'active', 'waiting'])
+describe('a team of agents', () => {
+  const STEP = { agent: 'planning', status: 'completed', startedAt: '2026-12-31T10:00:00Z', finishedAt: '2026-12-31T10:00:04.2Z' }
+  const team = ['planning', 'coding']
+  const states = (turn: Turn) => flowStages(turn.stages, turn.team).map((s) => `${s.agent} ${s.state}`)
+
+  it('shows every step from the beginning, and who is working', () => {
+    let turn = newTurn(1, 9, 'Plan and code')
+    expect(activity(turn)).toBe('Finding the right agent…')
+    turn = play(turn, START, ['route', { agent: 'coding', team }], ['stage', { agent: 'planning', status: 'started' }])
+    expect(states(turn)).toEqual(['planning active', 'coding waiting'])
+    expect(activity(turn)).toBe('The Planning agent is working…')
+    turn = play(turn, ['stage', { agent: 'planning', status: 'completed', result: STEP }], ['stage', { agent: 'coding', status: 'started' }])
+    expect(states(turn)).toEqual(['planning done', 'coding active'])
+    expect(flowStages(turn.stages, turn.team)[0].seconds).toBe(4)
+    expect(states(play(turn, ['stage', { agent: 'coding', status: 'failed' }]))).toEqual(['planning done', 'coding failed'])
   })
-  it('shows earlier steps as finished when a task is continued', () => expect(states(['coding', false])).toEqual(['done', 'done', 'active']))
+  it('shows answers from before teams existed', () => {
+    expect(flowStages(savedStages(saved(2, { stages: ['knowledge', 'planning'] })), []).map((s) => s.state)).toEqual(['done', 'done', 'waiting'])
+  })
+  it('counts a step that failed first and then finished', () => {
+    expect(savedStages(saved(2, { stages: ['planning'], steps: [{ ...STEP, status: 'failed' }, STEP] }))).toEqual([{ agent: 'planning', state: 'done', seconds: 4 }])
+  })
+})
+
+describe('a continued answer', () => {
+  const stopped = saved(4, { content: 'Plan. Code: ab', status: 'INTERRUPTED', team: ['planning', 'coding'], stages: ['planning'], citations: [{ number: 1, documentId: 5, documentName: 'a.pdf', page: 1, snippet: 's' }] })
+  const turn = continuedTurn(2, 9, saved(3), stopped)
+
+  it('goes on in the same message', () => {
+    const items = buildThread([saved(3), stopped], [play(turn, START, ['resume', { keep: 12, restarted: false }], ['token', { text: 'xyz' }])])
+    expect(items.map((i) => i.message.content)).toEqual(['m3', 'Plan. Code: xyz'])
+    expect(items[1].message.citations).toHaveLength(1)
+    expect(flowStages(turn.stages, turn.team).map((s) => s.state)).toEqual(['done', 'waiting'])
+  })
+  it('drops everything old when the task starts again', () => {
+    const again = play(turn, START, ['resume', { keep: 0, restarted: true }], ['token', { text: 'New' }])
+    expect(again).toMatchObject({ text: 'New', stages: [], before: null })
+  })
 })

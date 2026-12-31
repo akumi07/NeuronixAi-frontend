@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { chatMessage } from '../../api/contracts/chat'
 import { ApiError } from '../../api/errors'
 import type { AuthedStream } from '../auth/context/AuthContext'
 import { ChatTurnsProvider, useChatTurns, type Question } from './ChatTurns'
@@ -49,6 +50,49 @@ describe('ChatTurnsProvider', () => {
     const { state, onRejected } = await ask((send) => { start(send); send('error', { status: 503, error: 'AI_UNAVAILABLE' }) })
     expect(state.rejected.get(null)?.failure.title).toBe('The AI service isn’t available')
     expect(onRejected).toHaveBeenCalledWith(9)
+  })
+
+  describe('Continue', () => {
+    const question = chatMessage.parse({ ...MESSAGE, id: 3, role: 'USER', content: 'Hi' })
+    const answer = chatMessage.parse({ ...MESSAGE, content: 'Hal', status: 'INTERRUPTED' })
+    async function goOn(script: (send: Send) => void) {
+      const { result } = renderHook(useChatTurns, { wrapper: ChatTurnsProvider })
+      auth.authedStream.mockImplementationOnce(async (_path, onEvent) => { script((event, data) => onEvent({ event, data: JSON.stringify(data) })) })
+      await act(async () => result.current.continueAnswer({ conversationId: 9, question, answer }))
+      return result.current
+    }
+
+    it('uses the same question and answer, and sends no message', async () => {
+      const state = await goOn((send) => { start(send); send('resume', { keep: 2, restarted: false }); send('token', { text: 'llo' }); send('done', { conversationId: 9, message: { ...MESSAGE, content: 'Hallo' } }) })
+      const [path, , , body] = auth.authedStream.mock.calls[0] as Parameters<AuthedStream>
+      expect(path).toBe('/api/v1/chat/9/continue')
+      expect(body).toEqual({}) // without a body it would be a GET
+      expect(state.turns).toHaveLength(1)
+      expect(state.turns[0]).toMatchObject({ questionId: 3, answerId: 4, text: 'Hallo', result: { content: 'Hallo' } })
+    })
+    it('says that it failed, also after the start, and can be tried again', async () => {
+      for (const script of [
+        () => { throw new ApiError('http', 503, { code: 'AI_UNAVAILABLE' }) },
+        (send: Send) => { start(send); send('error', { status: 503, error: 'AI_UNAVAILABLE' }) },
+      ]) {
+        const state = await goOn(script)
+        expect(state.turns).toEqual([])
+        expect(state.rejected.get(9)).toMatchObject({ question: null, failure: { title: 'The AI service isn’t available' } })
+        cleanup()
+      }
+    })
+    it('only loads the answer when another tab was faster, or the connection breaks', async () => {
+      for (const script of [
+        () => { throw new ApiError('http', 409, { code: 'NOTHING_TO_CONTINUE' }) },
+        () => { throw new ApiError('http', 409, { code: 'CONVERSATION_BUSY' }) },
+        (send: Send) => { start(send); throw new ApiError('network') },
+      ]) {
+        const state = await goOn(script)
+        expect(state).toMatchObject({ turns: [], lostConnections: 1 })
+        expect(state.rejected.size).toBe(0)
+        cleanup()
+      }
+    })
   })
 
   it('looks for the answer on the server when the connection breaks', async () => {

@@ -1,27 +1,32 @@
 import { memo, useMemo, useState } from 'react'
-import { Check, FileText, Globe, Loader2, Play, Wrench } from 'lucide-react'
+import { Check, FileText, Globe, Loader2, Play, Wrench, X } from 'lucide-react'
 import type { AgentName, ChatMessage, Citation } from '../../../api/contracts/chat'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { agentInfo } from '../../../lib/agents'
-import { flowStages, type Stage, type Turn } from '../lib/turns'
+import { activity, flowStages, savedStages, type Stage, type Turn } from '../lib/turns'
 import { CopyButton, Markdown } from './Markdown'
 
-const STAGE_LABEL: Partial<Record<AgentName, string>> = { knowledge: 'Requirements', planning: 'Plan', coding: 'Code' }
-const STATE_TEXT = { done: 'finished', active: 'in progress', waiting: 'waiting' }
+const STAGE_LABEL: Record<AgentName, string> = { general: 'Answer', knowledge: 'Documents', research: 'Research', planning: 'Plan', coding: 'Code' }
+const STATE_TEXT = { done: 'finished', active: 'in progress', waiting: 'waiting', failed: 'failed' }
+const STATE_STYLE = { done: 'bg-mint/25 text-success', active: 'bg-violet/15 text-violet', waiting: 'bg-line text-muted', failed: 'bg-coral/15 text-danger' }
+const labelOf = (agent: AgentName, flow: AgentName[]) => (agent === 'knowledge' && flow.includes('coding') ? 'Requirements' : STAGE_LABEL[agent])
+const list = new Intl.ListFormat('en', { type: 'conjunction' })
 
-export function StageView({ stages, live }: { stages: Stage[]; live: boolean }) {
+export function StageView({ stages, team, live }: { stages: Stage[]; team: AgentName[]; live: boolean }) {
+  const flow = flowStages(stages, team)
   return (
     <ol aria-label="Steps" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-sm">
-      {flowStages(stages).map(({ agent, state }, i) => {
+      {flow.map(({ agent, state, seconds }, i) => {
         const shown = state === 'active' && !live ? 'waiting' : state
         return (
           <li key={agent} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true" className="h-px w-4 bg-muted/50 sm:w-8" />}
-            <span className={`grid size-6 place-items-center rounded-full text-xs font-bold ${shown === 'done' ? 'bg-mint/25 text-success' : shown === 'active' ? 'bg-violet/15 text-violet' : 'bg-line text-muted'}`} aria-hidden="true">
-              {shown === 'done' ? <Check size={14} /> : shown === 'active' ? <Loader2 size={14} className="animate-spin" /> : i + 1}
+            <span className={`grid size-6 place-items-center rounded-full text-xs font-bold ${STATE_STYLE[shown]}`} aria-hidden="true">
+              {shown === 'done' ? <Check size={14} /> : shown === 'active' ? <Loader2 size={14} className="animate-spin" /> : shown === 'failed' ? <X size={14} /> : i + 1}
             </span>
-            <span className={shown === 'waiting' ? 'text-muted' : 'font-semibold'}>{STAGE_LABEL[agent]}<span className="sr-only">, {STATE_TEXT[shown]}</span></span>
+            <span className={shown === 'waiting' ? 'text-muted' : 'font-semibold'}>{labelOf(agent, flow.map((s) => s.agent))}<span className={shown === 'failed' ? 'text-danger' : 'sr-only'}>, {STATE_TEXT[shown]}</span></span>
+            {seconds !== undefined && <span className="text-xs text-muted">{seconds} s</span>}
           </li>
         )
       })}
@@ -52,11 +57,12 @@ interface Props {
 
 export const Answer = memo(function Answer({ message, live, onContinue }: Props) {
   const [open, setOpen] = useState<Citation | null>(null)
-  const agent = message.agent ? agentInfo(message.agent) : null
+  const agents = (message.team.length > 0 ? message.team : message.agent ? [message.agent] : []).map(agentInfo)
+  const names = list.format(agents.map((a) => a.name))
   const running = message.status === 'RUNNING'
   const { citations } = message
   const sources = useMemo(() => message.sources.filter((s) => /^https?:\/\//i.test(s.url)), [message.sources])
-  const stages: Stage[] = live?.stages ?? message.stages.map((name) => ({ agent: name, done: true }))
+  const stages: Stage[] = live?.stages ?? savedStages(message)
 
   const cite = useMemo(() => citations.length + sources.length === 0 ? undefined : {
     known: new Set([...citations, ...sources].map((c) => c.number)),
@@ -69,19 +75,19 @@ export const Answer = memo(function Answer({ message, live, onContinue }: Props)
   }, [citations, sources])
 
   return (
-    <article aria-label={agent ? `Answer from the ${agent.name} agent` : 'Answer'} aria-busy={running} className="space-y-3">
-      {agent && (
+    <article aria-label={agents.length > 0 ? `Answer from the ${names} agent${agents.length > 1 ? 's' : ''}` : 'Answer'} aria-busy={running} className="space-y-3">
+      {agents.length > 0 && (
         <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
-          <span className="inline-flex items-center gap-1.5 font-semibold"><agent.Icon size={17} style={{ color: agent.color }} aria-hidden="true" /> {agent.name}</span>
+          <span className="inline-flex items-center gap-1.5 font-semibold">{agents.map((a) => <a.Icon key={a.id} size={17} style={{ color: a.color }} aria-hidden="true" />)} {names}</span>
           {message.routeReason && <span className="text-muted">{message.routeReason}</span>}
         </header>
       )}
-      {stages.length > 0 && <StageView stages={stages} live={running} />}
+      {(message.team.length > 0 || stages.length > 0) && <StageView stages={stages} team={message.team} live={running} />}
       {message.content && <Markdown text={message.content} cite={cite} />}
       {running && (
         <p className="flex items-center gap-2 text-sm text-muted">
           {live?.tool ? <Wrench size={15} aria-hidden="true" /> : <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-          {live?.tool ? `Using ${live.tool}…` : live ? 'Working on it…' : 'Still being answered. If nothing happens for six minutes, send “continue”.'}
+          {live ? activity(live) : 'Still being answered. If nothing happens for six minutes, send “continue”.'}
         </p>
       )}
       {(citations.length > 0 || sources.length > 0) && (

@@ -65,10 +65,30 @@ test('knowledge base, upload, notification, citation, then from PDF to code with
   await expect(build).toContainText('stopped before it was finished')
   await expect(build.getByRole('list', { name: 'Steps' })).toContainText('Plan, finished')
   await page.getByRole('button', { name: 'Continue' }).click()
-  const rest = answers(page).nth(2)
-  await expect(rest.getByRole('list', { name: 'Steps' })).toContainText('Code, finished', { timeout: 20_000 })
-  await expect(rest.getByRole('button', { name: 'Copy answer' })).toBeVisible()
-  await expect(rest).not.toContainText('Requirements\n-')
+  await expect(build.getByRole('list', { name: 'Steps' })).toContainText('Code, finished', { timeout: 20_000 })
+  await expect(build.getByRole('button', { name: 'Copy answer' })).toBeVisible()
+  await expect(answers(page)).toHaveCount(2) // the same answer went on
+  await expect(page.getByRole('list', { name: 'Messages' }).getByRole('heading', { name: 'Requirements' })).toHaveCount(1)
+  await page.reload()
+  await expect(answers(page)).toHaveCount(2)
+})
+
+test('planning and coding work as a team without a document', async ({ page }) => {
+  await register(page)
+  await ask(page, 'Plan a small app and write the code')
+  const steps = answers(page).first().getByRole('list', { name: 'Steps' })
+  await expect(steps).toContainText('Plan, finished')
+  await expect(steps).toContainText('Code, finished', { timeout: 20_000 })
+  await expect(steps.getByRole('listitem')).toHaveCount(2)
+})
+
+test('every page has its own title', async ({ page }) => {
+  await register(page)
+  await expect(page).toHaveTitle('Chat · NeuronixAI')
+  for (const name of ['Knowledge', 'Usage', 'Settings']) {
+    await page.getByRole('link', { name }).click()
+    await expect(page).toHaveTitle(`${name} · NeuronixAI`)
+  }
 })
 
 test('an answer goes on while the user is elsewhere, or closes the page', async ({ page }) => {

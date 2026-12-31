@@ -40,6 +40,7 @@ export const ENDPOINTS = {
   },
   chat: {
     stream: ep('POST', 'bearer', () => `${V1}/chat/stream`),
+    continue: ep<number>('POST', 'bearer', (id) => `${V1}/chat/${id}/continue`),
   },
   knowledgeBases: {
     list: ep('GET', 'bearer', () => `${V1}/knowledge-bases`),

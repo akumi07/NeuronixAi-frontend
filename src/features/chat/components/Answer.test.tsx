@@ -50,4 +50,10 @@ describe('Answer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(onContinue).toHaveBeenCalledOnce()
   })
+  it('names every agent of a team, and the step that failed', () => {
+    const step = { startedAt: '2026-12-31T10:00:00Z', finishedAt: '2026-12-31T10:00:03Z' }
+    render(<Answer live={null} message={answer({ status: 'INTERRUPTED', agent: 'coding', team: ['research', 'coding'], stages: ['research'], steps: [{ agent: 'research', status: 'completed', ...step }, { agent: 'coding', status: 'failed', ...step }] })} />)
+    expect(screen.getByRole('article', { name: 'Answer from the Research and Coding agents' })).toBeTruthy()
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([expect.stringContaining('Research, finished'), expect.stringContaining('Code, failed')])
+  })
 })

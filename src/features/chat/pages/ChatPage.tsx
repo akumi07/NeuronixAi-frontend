@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowDown, RotateCw, Pencil } from 'lucide-react'
 import { useApi } from '../../../api/call'
@@ -8,6 +8,7 @@ import { describeFailure } from '../../../api/failures'
 import { Button } from '../../../components/ui/Button'
 import { useToast } from '../../../components/ui/Toast'
 import { AGENTS } from '../../../lib/agents'
+import { usePageTitle } from '../../../lib/usePageTitle'
 import NotFoundPage from '../../../pages/NotFoundPage'
 import { ErrorNotice, Skeleton } from '../../../components/ui/State'
 import { useChatTurns, type Question } from '../ChatTurns'
@@ -15,7 +16,7 @@ import { useConversations } from '../Conversations'
 import { Answer } from '../components/Answer'
 import { AttachmentPicker } from '../components/AttachmentPicker'
 import { Composer } from '../components/Composer'
-import { buildThread } from '../lib/turns'
+import { activity, buildThread } from '../lib/turns'
 import { useConversation } from '../useConversation'
 import { useLibrary } from '../useLibrary'
 import { useStickToBottom } from '../useStickToBottom'
@@ -37,11 +38,12 @@ export default function ChatPage() {
 }
 
 function Chat({ id }: { id: number | null }) {
+  usePageTitle('Chat')
   const call = useApi()
   const navigate = useNavigate()
   const toast = useToast()
   const { refresh } = useConversations()
-  const { turns, rejected, lostConnections, ask, dismiss } = useChatTurns()
+  const { turns, rejected, lostConnections, ask, continueAnswer, dismiss } = useChatTurns()
   const own = useMemo(() => turns.filter((t) => t.conversationId === id), [turns, id])
   const live = own.find((t) => !t.result) ?? null
   const { messages, attached, hasEarlier, failure, answeringElsewhere, loadEarlier, retry } = useConversation(id, lostConnections, own)
@@ -61,7 +63,6 @@ function Chat({ id }: { id: number | null }) {
   const empty = id === null && thread.length === 0 && !refused
 
   useEffect(() => { if (window.matchMedia('(min-width: 1024px)').matches) textarea.current?.focus() }, [])
-  useLayoutEffect(() => { document.title = 'Chat · NeuronixAI' }, [])
 
   const send = useCallback((question: Question) => {
     const isOpen = (chat: number | null) => window.location.pathname === pathOf(chat)
@@ -104,7 +105,15 @@ function Chat({ id }: { id: number | null }) {
     })),
   ]
 
-  const continueTask = useCallback(() => send({ conversationId: id, message: 'continue', agent: null }), [send, id])
+  const [question, answer] = thread.slice(-2).map((item) => item.message)
+  const continueTask = useCallback(() => {
+    if (id === null || !answer) return
+    setStopping(false)
+    toBottom()
+    continueAnswer({ conversationId: id, question, answer }, { onEnd: refresh })
+  }, [id, question, answer, continueAnswer, refresh, toBottom])
+  const refusedQuestion = refused?.question ?? null
+  const latest = own.at(-1)?.result
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-3xl flex-col px-4 sm:px-6 lg:min-h-dvh">
@@ -139,23 +148,24 @@ function Chat({ id }: { id: number | null }) {
             ))}
           </ol>
         )}
-        {refused && (
+        {refused && !refusedQuestion && <ErrorNotice failure={refused.failure} onRetry={continueTask} />}
+        {refused && refusedQuestion && (
           <div className="space-y-3">
-            <UserMessage text={refused.question.message} />
+            <UserMessage text={refusedQuestion.message} />
             <ErrorNotice failure={refused.failure} />
             <div className="flex justify-end gap-2">
               <Button size="sm" onClick={() => {
-                setText(refused.question.message)
-                setAgent(refused.question.agent)
-                if (refused.question.attachments) setChangedAttachments(refused.question.attachments)
+                setText(refusedQuestion.message)
+                setAgent(refusedQuestion.agent)
+                if (refusedQuestion.attachments) setChangedAttachments(refusedQuestion.attachments)
                 dismiss(id)
                 textarea.current?.focus()
               }}><Pencil size={13} aria-hidden="true" /> Edit</Button>
-              <Button size="sm" onClick={() => send(refused.question)}><RotateCw size={13} aria-hidden="true" /> Try again</Button>
+              <Button size="sm" onClick={() => send(refusedQuestion)}><RotateCw size={13} aria-hidden="true" /> Try again</Button>
             </div>
           </div>
         )}
-        <p role="status" className="sr-only">{live ? 'NeuronixAI is answering' : own.length > 0 ? 'The answer is complete' : ''}</p>
+        <p role="status" className="sr-only">{live ? activity(live) : latest ? (latest.status === 'INTERRUPTED' ? 'The answer was stopped' : 'The answer is complete') : ''}</p>
       </div>
 
       <div className="sticky bottom-0 z-10 bg-gradient-to-t from-canvas from-80% to-transparent pb-3 pt-4">

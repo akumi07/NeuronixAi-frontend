@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../components/ui/Button'
+import { usePageTitle } from '../lib/usePageTitle'
 import { BrandLogo } from '../features/landing/components/BrandLogo'
 
 export default function NotFoundPage() {
+  usePageTitle('Page not found')
   return (
     <main className="grid min-h-dvh place-items-center px-6 text-center">
       <div>

@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AgentName, Attachments } from '../../api/contracts/chat'
+import type { AgentName, Attachments, ChatMessage } from '../../api/contracts/chat'
 import { ENDPOINTS } from '../../api/endpoints'
 import { ApiError } from '../../api/errors'
 import { describeFailure, isAborted, type Failure } from '../../api/failures'
 import { useAuth } from '../auth/context/AuthContext'
-import { applyEvent, newTurn, parseTurnEvent, type Turn } from './lib/turns'
+import { applyEvent, continuedTurn, newTurn, parseTurnEvent, type Turn } from './lib/turns'
 
 /** Drawing every single word would make long answers slow. */
 const DRAW_EVERY_MS = 60
@@ -18,7 +18,11 @@ export interface Question {
   attachments?: Attachments
 }
 
-export interface Rejected { question: Question; failure: Failure }
+/** A stopped answer to go on with. No new message is written. */
+export interface Continuation { conversationId: number; question: ChatMessage; answer: ChatMessage }
+
+/** question is null if a stopped answer could not be continued. */
+export interface Rejected { question: Question | null; failure: Failure }
 
 interface AskOptions {
   /** The question is saved. For a new chat this is the moment it gets its id. */
@@ -35,6 +39,7 @@ interface ChatTurnsValue {
   /** Counts up when the connection broke while the server was still answering. */
   lostConnections: number
   ask: (question: Question, options?: AskOptions) => void
+  continueAnswer: (what: Continuation, options?: Pick<AskOptions, 'onEnd'>) => void
   dismiss: (conversationId: number | null) => void
 }
 
@@ -64,11 +69,12 @@ export function ChatTurnsProvider({ children }: { children: ReactNode }) {
     return next
   }), [])
 
-  const ask = useCallback((question: Question, { onStart, onRejected, onEnd }: AskOptions = {}) => {
+  const run = useCallback((first: Turn, question: Question | null, path: string, body: unknown, { onStart, onRejected, onEnd }: AskOptions) => {
     const signal = leave.current?.signal
     if (!signal || signal.aborted) return
-    const chat = question.conversationId
-    let turn = newTurn(nextKey.current++, chat, question.message)
+    const chat = first.conversationId
+    let turn = first
+    let started = false
     let failure: Failure | null = null
     let timer: number | undefined
     const draw = () => {
@@ -79,24 +85,27 @@ export function ChatTurnsProvider({ children }: { children: ReactNode }) {
     dismiss(chat)
     setTurns((all) => [...all, turn])
 
-    const { message, agent, attachments } = question
-    const body = { message, conversationId: chat ?? undefined, agent: agent ?? undefined, attachments }
-    void authedStream(ENDPOINTS.chat.stream.path(), ({ event, data }) => {
+    void authedStream(path, ({ event, data }) => {
       const e = parseTurnEvent(event, data)
       if (!e) return
       if (e.type === 'error') failure = describeFailure(new ApiError('http', e.data.status, { code: e.data.error }))
       turn = applyEvent(turn, e)
       if (e.type === 'token') timer ??= window.setTimeout(draw, DRAW_EVERY_MS)
       else draw()
-      if (e.type === 'start') onStart?.(e.data.conversationId)
+      if (e.type === 'start') { started = true; onStart?.(e.data.conversationId) }
     }, signal, body).catch((e: unknown) => {
-      if (!isAborted(e) && turn.answerId === null) failure = describeFailure(e)
+      // Another tab was faster: the answer is being written or is complete, so it only has to be loaded.
+      const elsewhere = question === null && e instanceof ApiError && ['CONVERSATION_BUSY', 'NOTHING_TO_CONTINUE'].includes(e.code ?? '')
+      if (elsewhere) started = true
+      else if (!isAborted(e) && !started) failure = describeFailure(e)
     }).then(() => {
       window.clearTimeout(timer)
       if (signal.aborted) return
       if (!turn.result) {
-        setTurns((all) => all.filter((t) => t.key !== turn.key))
-        if (failure || turn.answerId === null) {
+        const failed = failure !== null || !started
+        // If the server goes on without us, what this tab knew about the answer is out of date.
+        setTurns((all) => all.filter((t) => t.key !== turn.key && (failed || t.answerId !== turn.answerId)))
+        if (failed) {
           const reason = failure ?? describeFailure(new ApiError('network'))
           setRejected((all) => new Map(all).set(chat, { question, failure: reason }))
           onRejected?.(chat === null ? turn.conversationId : null)
@@ -108,7 +117,17 @@ export function ChatTurnsProvider({ children }: { children: ReactNode }) {
     })
   }, [authedStream, dismiss])
 
-  const value = useMemo(() => ({ turns, rejected, lostConnections, ask, dismiss }), [turns, rejected, lostConnections, ask, dismiss])
+  const ask = useCallback((question: Question, options: AskOptions = {}) => {
+    const { message, conversationId, agent, attachments } = question
+    const body = { message, conversationId: conversationId ?? undefined, agent: agent ?? undefined, attachments }
+    run(newTurn(nextKey.current++, conversationId, message), question, ENDPOINTS.chat.stream.path(), body, options)
+  }, [run])
+
+  const continueAnswer = useCallback(({ conversationId, question, answer }: Continuation, options: Pick<AskOptions, 'onEnd'> = {}) => {
+    run(continuedTurn(nextKey.current++, conversationId, question, answer), null, ENDPOINTS.chat.continue.path(conversationId), {}, options) // a body makes it a POST
+  }, [run])
+
+  const value = useMemo(() => ({ turns, rejected, lostConnections, ask, continueAnswer, dismiss }), [turns, rejected, lostConnections, ask, continueAnswer, dismiss])
   return <ChatTurnsContext.Provider value={value}>{children}</ChatTurnsContext.Provider>
 }
 
