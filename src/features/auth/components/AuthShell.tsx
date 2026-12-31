@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { usePageTitle } from '../../../lib/usePageTitle'
 import { BrandLogo } from '../../landing/components/BrandLogo'
 import { AuthIllustration } from './AuthIllustration'
 
@@ -13,6 +14,7 @@ interface Props {
 
 /** Split layout: form on the left, agent-themed brand panel on the right (hidden on small screens). */
 export function AuthShell({ eyebrow, title, subtitle, children, footer }: Props) {
+  usePageTitle(title)
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <main className="flex flex-col px-5 py-6 sm:px-10 lg:px-16">

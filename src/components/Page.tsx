@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { usePageTitle } from '../lib/usePageTitle'
 
 /** The frame of an ordinary page inside the app: heading and content in the middle. */
 export function Page({ title, description, action, children }: { title: string; description?: string; action?: ReactNode; children: ReactNode }) {
+  usePageTitle(title)
   return (
     <div className="mx-auto max-w-5xl px-4 py-7 sm:px-8 lg:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
